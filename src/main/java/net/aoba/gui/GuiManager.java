@@ -47,6 +47,7 @@ import net.aoba.gui.navigation.HudWindow;
 import net.aoba.gui.navigation.Page;
 import net.aoba.gui.navigation.Popup;
 import net.aoba.gui.navigation.Window;
+import net.aoba.gui.navigation.clickgui.ClickGuiWindow;
 import net.aoba.gui.navigation.huds.ArmorHud;
 import net.aoba.gui.navigation.huds.CoordsHud;
 import net.aoba.gui.navigation.huds.DayHud;
@@ -109,6 +110,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 	private static UIElement focusedElement = null;
 	private final HashMap<Object, Window> pinnedHuds = new HashMap<Object, Window>();
 	private Popup popup;
+	private ClickGuiWindow clickGuiWindow;
 
 	// Tab Control and Pages
 	public TabComponent clickGuiTabControl;
@@ -258,16 +260,9 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 				moduleArrayListHud, watermarkHud, coordsHud, netherCoordsHud, fpsHud, pingHud, speedHud, inputHud);
 		hudPane.addWindow(new UIOptionsWindow());
 		hudPane.addWindow(new ToggleHudsTab(huds));
-		// Only create panels for registered modules, in a stable order.
-		List<Category> categories = Aoba.getInstance().moduleManager.modules.stream()
-				.map(Module::getCategory).distinct().sorted(java.util.Comparator.comparing(Category::getName)).toList();
-		for (int i = 0; i < categories.size(); i++) {
-			var position = net.aoba.gui.navigation.clickgui.PanelLayout.position(i, categories.size(),
-					MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
-			Window panel = new net.aoba.gui.navigation.clickgui.CategoryPanel(categories.get(i),
-					Aoba.getInstance().moduleManager.modules, position.x(), position.y(), position.maxListHeight());
-			modulesPane.addWindow(panel);
-		}
+		clickGuiWindow = new ClickGuiWindow(Aoba.getInstance().moduleManager.modules,
+				MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
+		modulesPane.addWindow(clickGuiWindow);
 		pages.add(modulesPane);
 		clickGuiTabControl.addChild(new TabItemComponent("Modules"));
 		clickGuiTabControl.setOnSelectionChanged(idx -> modulesPane.setVisible(idx == 0));
@@ -404,7 +399,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 		}
 
 		if (esc.isDown() && clickGuiOpen) {
-			clickGuiOpen = false;
+			setClickGuiOpen(false);
 			toggleMouse();
 		}
 	}
@@ -478,6 +473,8 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 
 	public void setClickGuiOpen(boolean state) {
 		clickGuiOpen = state;
+		if (state && clickGuiWindow != null)
+			clickGuiWindow.fitToScreen(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
 		setTooltip(null);
 		if (!state) {
 			requestFocus(null);

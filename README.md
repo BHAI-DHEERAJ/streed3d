@@ -10,10 +10,10 @@ The imported upstream build targets Minecraft 26.3 and Fabric; its dependency ve
 
 ## Modules and ClickGUI
 
-Open the ClickGUI with **Right Shift**. Category panels can be dragged; left-click a module to toggle it and right-click its name or use the gear to open its settings and keybind. The client exposes Triggerbot, StorageESP (chests, barrels, shulker boxes, hoppers and dispensers), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
+Open the ClickGUI with **Right Shift**. Use the sidebar to choose a category or search for a module. Left-click a module to toggle it; right-click its name or use the gear to open its settings and keybind. The client exposes Triggerbot, StorageESP (chests, barrels, shulker boxes, hoppers and dispensers), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
 
 The remaining upstream module classes and internal fields are retained for compatibility with existing mixins but are not registered or available for activation. Third-party addon modules are not loaded into the module list. Use modules only where permitted by the server's rules.
 
 See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for the scope and limitations of the preliminary security review. Do not treat this source import or its build as a security certification.
 
-The ClickGUI uses scrollable category and settings panels. Recent module rewrites simplify Triggerbot (crosshair target and attack cooldown), AutoEat (hunger-based hotbar food), ItemESP and Tracer. Tracer targets only other players; Fullbright has an adjustable brightness boost and leaves the saved Minecraft gamma unchanged. The remaining requested modules still use the earlier implementations.
+The ClickGUI uses one centered module browser with category filters, search and scrollable settings. Recent module rewrites simplify Triggerbot (crosshair target and attack cooldown), AutoEat (hunger-based hotbar food), ItemESP and Tracer. Tracer targets only other players; Fullbright has an adjustable brightness boost and leaves the saved Minecraft gamma unchanged. The remaining requested modules still use the earlier implementations.

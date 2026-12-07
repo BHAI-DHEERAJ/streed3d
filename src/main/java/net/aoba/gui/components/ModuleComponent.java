@@ -119,6 +119,13 @@ public class ModuleComponent extends Component {
 		super.dispose();
 	}
 	
+	@Override
+	public void onMouseClick(MouseClickEvent event) {
+		// Filtered rows must not forward clicks to their still-visible children.
+		if (getProperty(UIElement.IsVisibleProperty))
+			super.onMouseClick(event);
+	}
+
 	private void onModuleTextClicked(MouseClickEvent e) {
 		if (e.button == MouseButton.RIGHT && e.action == MouseAction.DOWN) {
 			openSettings(e);
