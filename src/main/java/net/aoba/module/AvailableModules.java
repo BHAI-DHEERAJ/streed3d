@@ -7,7 +7,7 @@ public final class AvailableModules {
     private static final Set<String> TYPES = Set.of(
         "TriggerBot", "ChestESP", "FarmESP", "Freecam", "AutoFarm", "ItemESP",
         "Nametags", "XRay", "AutoEat", "Sneak", "NoRender", "Fov", "Zoom",
-        "Fullbright", "EntityESP", "Tracer");
+        "Fullbright", "EntityESP", "Tracer", "BaseESP", "AncientDebrisFinder");
 
     private AvailableModules() { }
 

@@ -23,3 +23,13 @@ The ClickGUI uses one centered module browser with category filters, search and 
 FarmESP incrementally searches loaded blocks near the player, clusters nearby redstone, machinery, storage, rails and crop blocks, and uses a configurable confidence score before highlighting a group. Nearby water, lava, trapdoors, fence gates, slime, honey, soul sand, magma and TNT are shown only around a qualifying group; minecarts are shown only near one. Toggle categories, choose boxes/tracers/both, set range and confidence, and choose whether to require line of sight. A small HUD lists representative block names, approximate distances and scores. StorageESP also offers boxes, tracers or both.
 
 This is a heuristic, not proof of player placement: Minecraft normally exposes no placement history to clients. Naturally generated structures can be false positives, and scattered or vertical farms may be missed. The scan is bounded to loaded chunks, a vertical range of at most 16 blocks, 1,200 candidates and 200 rendered markers, and is processed over multiple ticks. It does not inspect dispenser inventories or verify component orientation.
+
+## Donut-oriented module work
+
+The ClickGUI includes independently configurable **BaseESP**, **StorageESP**, and **AncientDebrisFinder**. Right Shift opens the GUI; left-click toggles a module, and right-click or the gear opens its settings, including its keybind. Settings use the existing profile system under the `aoba/settings` game directory. No new dependencies are required.
+
+BaseESP incrementally checks loaded chunks for block entities and shows bounded container/hopper counts. StorageESP is independently configured and has block-type filters. AncientDebrisFinder incrementally scans loaded Nether blocks, marks *verified* ancient debris and lists coordinates and distances; it does not predict or recover hidden server-side block data. Its vertical scan is limited to 16 blocks in either direction and its results to 256. BaseESP's list is capped at 512; its counts only represent scanned, loaded and selected containers.
+
+### Remaining scope
+
+Base Finder and its subcomponents, Farm Optimizer, Donut Wheel, Auto RTP, Auto Base Hunt, Auto Sell and Region Map are not implemented. Server commands, failure messages and region boundaries require server-specific configuration or observations; base probability cannot be established reliably from ordinary client data. These features need their own implementation and testing rather than assumed server support. Existing FarmESP is a separate farm-structure heuristic, not a replacement for Base Finder or Farm Optimizer. No specification was provided for the unidentified remaining modules in the reference.
