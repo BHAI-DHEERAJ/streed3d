@@ -7,7 +7,8 @@ import net.minecraft.world.entity.player.Player;
 final class TracerTargets {
     private TracerTargets() { }
     static boolean isTarget(Entity entity, Player localPlayer, Entity camera, double rangeSquared) {
-        return entity instanceof Player && entity != localPlayer && entity != camera && entity.isAlive()
-                && !entity.isRemoved() && localPlayer.distanceToSqr(entity) <= rangeSquared;
+        if (!(entity instanceof Player) || entity == localPlayer || entity == camera) return false;
+        return TracerTargetPolicy.accepts(true, false, false, entity.isAlive(), entity.isRemoved(),
+                localPlayer.distanceToSqr(entity), rangeSquared);
     }
 }
