@@ -18,6 +18,7 @@ import net.aoba.gui.colors.Color;
 import net.aoba.module.Category;
 import net.aoba.module.Module;
 import net.aoba.module.modules.render.farm.FarmDetection;
+import net.aoba.module.modules.render.storage.ChunkRange;
 import net.aoba.module.modules.render.farm.FarmDetection.Candidate;
 import net.aoba.module.modules.render.farm.FarmDetection.Kind;
 import net.aoba.module.modules.render.farm.FarmDetection.Point;
@@ -53,8 +54,6 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
     private static final Shader CONTEXT_COLOR = Shader.solid(new Color(198, 145, 255, 170));
     private static final Shader TEXT_COLOR = Shader.solid(new Color(255, 255, 255));
 
-    private final FloatSetting radius = FloatSetting.builder().id("farmesp_radius").displayName("Range")
-            .description("Horizontal search range; vertical scan is limited to 16 blocks.").defaultValue(24f).minValue(8f).maxValue(48f).step(2f).build();
     private final FloatSetting threshold = FloatSetting.builder().id("farmesp_confidence").displayName("Confidence")
             .description("Higher scores require stronger evidence of a farm.").defaultValue(8f).minValue(4f).maxValue(30f).step(1f).build();
     private final EnumSetting<EspDrawMode> mode = EnumSetting.<EspDrawMode>builder().id("farmesp_mode").displayName("Draw Mode")
@@ -71,7 +70,9 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
     private List<Candidate> scan = new ArrayList<>();
     private Object scanWorld;
     private BlockPos origin;
-    private int scanRadius, vertical, cursor, pause;
+    private int scanRadius, cursor, chunkIndex, pause, refresh;
+    private boolean dirty;
+    private List<ChunkRange.Chunk> scanChunks = List.of();
 
     private static BooleanSetting toggle(String id, String name, boolean value) {
         return BooleanSetting.builder().id(id).displayName(name).description(name).defaultValue(value).build();
@@ -79,7 +80,7 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
     public FarmESP() {
         super("FarmESP"); setCategory(Category.of("Render"));
         setDescription("Highlights probable farm structures, not isolated terrain.");
-        addSettings(radius, threshold, mode, circuits, machines, storage, crops, context, minecarts, throughWalls, labels);
+        addSettings(threshold, mode, circuits, machines, storage, crops, context, minecarts, throughWalls, labels);
     }
     @Override public void onEnable() {
         reset();
@@ -93,39 +94,62 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
         Aoba.getInstance().eventManager.RemoveListener(Render2DListener.class, this);
         reset();
     }
-    private void reset() { scanWorld = null; origin = null; structures = List.of(); scan.clear(); cursor = 0; pause = 0; }
+    private void reset() {
+        scanWorld = null; origin = null; structures = List.of(); scan.clear(); scanChunks = List.of();
+        cursor = chunkIndex = pause = refresh = 0; dirty = false;
+    }
     @Override public void onToggle() { }
     @Override public void onTick(Post event) { }
     @Override public void onTick(Pre event) {
         if (MC.player == null || MC.level == null) { reset(); return; }
         if (scanWorld != MC.level) { reset(); scanWorld = MC.level; }
-        if (origin != null && (origin.distSqr(MC.player.blockPosition()) > 64 || scanRadius != radius.getValue().intValue())) {
+        int distance = MC.options.getEffectiveRenderDistance();
+        if (origin != null && (origin.distSqr(MC.player.blockPosition()) > 1024 || scanRadius != distance)) {
             origin = null; scan.clear(); structures = List.of(); pause = 0;
         }
         if (origin == null) {
             if (pause > 0) { pause--; return; }
-            origin = MC.player.blockPosition(); scanRadius = radius.getValue().intValue();
-            vertical = Math.min(16, scanRadius); cursor = 0; scan.clear();
+            origin = MC.player.blockPosition(); scanRadius = distance; cursor = chunkIndex = refresh = 0;
+            scan.clear(); dirty = false;
+            scanChunks = ChunkRange.nearestFirst(origin.getX() >> 4, origin.getZ() >> 4, scanRadius);
         }
-        int diameter = scanRadius * 2 + 1, height = vertical * 2 + 1;
-        int total = diameter * diameter * height;
+        int remaining = BLOCKS_PER_TICK, skipped = 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int limit = Math.min(total, cursor + BLOCKS_PER_TICK);
-        while (cursor < limit) {
-            int i = cursor++;
-            int x = i % diameter - scanRadius, z = (i / diameter) % diameter - scanRadius;
-            int y = i / (diameter * diameter) - vertical;
-            pos.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
-            if (scan.size() >= MAX_CANDIDATES || !MC.level.hasChunkAt(pos)) continue;
-            Block block = MC.level.getBlockState(pos).getBlock();
-            Kind kind = kindOf(block);
-            if (kind != null && kind != Kind.CONTEXT)
-                scan.add(new Candidate(new Point(pos.getX(), pos.getY(), pos.getZ()), kind, block.getName().getString()));
+        while (remaining > 0 && chunkIndex < scanChunks.size() && scan.size() < MAX_CANDIDATES) {
+            ChunkRange.Chunk chunk = scanChunks.get(chunkIndex);
+            if (MC.level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null) {
+                chunkIndex++; cursor = 0;
+                if (++skipped >= 32) break;
+                continue;
+            }
+            int end = Math.min(16 * 16 * 33, cursor + remaining);
+            while (cursor < end && scan.size() < MAX_CANDIDATES) {
+                int i = cursor++; remaining--;
+                pos.set((chunk.x() << 4) + i % 16, origin.getY() - 16 + i / 256,
+                        (chunk.z() << 4) + (i / 16) % 16);
+                Block block = MC.level.getBlockState(pos).getBlock();
+                Kind kind = kindOf(block);
+                if (kind != null && kind != Kind.CONTEXT) {
+                    scan.add(new Candidate(new Point(pos.getX(), pos.getY(), pos.getZ()), kind, block.getName().getString()));
+                    dirty = true;
+                }
+            }
+            if (cursor >= 16 * 16 * 33) { chunkIndex++; cursor = 0; }
         }
-        if (cursor >= total) {
+        boolean finished = chunkIndex >= scanChunks.size() || scan.size() >= MAX_CANDIDATES;
+        if (dirty && (++refresh >= 20 || finished)) {
             structures = addContext(FarmDetection.detect(scan, threshold.getValue().intValue()));
-            origin = null; scan = new ArrayList<>(); pause = 30;
+            refresh = 0; dirty = false;
         }
+        if (finished) {
+            if (scan.isEmpty()) structures = List.of();
+            origin = null; scan = new ArrayList<>(); scanChunks = List.of(); pause = 30;
+        }
+    }
+    private boolean withinRenderDistance(BlockPos pos) {
+        BlockPos player = MC.player.blockPosition();
+        return ChunkRange.contains(player.getX() >> 4, player.getZ() >> 4,
+                MC.options.getEffectiveRenderDistance(), pos.getX() >> 4, pos.getZ() >> 4);
     }
     /** Context blocks are considered only immediately beside an already-qualified structure. */
     private List<Structure> addContext(List<Structure> detected) {
@@ -200,7 +224,7 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
             for (Candidate candidate : structure.blocks()) {
                 if (drawn >= MAX_RENDER) return;
                 Point p = candidate.point(); BlockPos pos = new BlockPos(p.x(), p.y(), p.z());
-                if (!enabled(candidate.kind()) || MC.player.position().distanceToSqr(Vec3.atCenterOf(pos)) > radius.getValueSqr() || !MC.level.hasChunkAt(pos)) continue;
+                if (!enabled(candidate.kind()) || !withinRenderDistance(pos) || !MC.level.hasChunkAt(pos)) continue;
                 if (kindOf(MC.level.getBlockState(pos).getBlock()) != candidate.kind() || !canSee(pos)) continue;
                 AABB box = new AABB(pos);
                 if (mode.getValue() != EspDrawMode.Tracers) event.getRenderer().drawBox(box, color(candidate.kind()), 1.5f);
@@ -213,7 +237,7 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
                 if (drawn >= MAX_RENDER) break;
                 String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
                 if (!id.equals("minecart") && !id.equals("hopper_minecart") && !id.equals("chest_minecart")) continue;
-                if (entity.isRemoved() || MC.player.distanceToSqr(entity) > radius.getValueSqr()) continue;
+                if (entity.isRemoved() || !withinRenderDistance(entity.blockPosition())) continue;
                 boolean nearFarm = false;
                 for (Structure structure : structures) {
                     for (Candidate candidate : structure.blocks()) {
@@ -244,7 +268,7 @@ public class FarmESP extends Module implements TickListener, Render3DListener, R
                 BlockPos pos = new BlockPos(point.x(), point.y(), point.z());
                 if (!MC.level.hasChunkAt(pos) || kindOf(MC.level.getBlockState(pos).getBlock()) != candidate.kind()) continue;
                 double current = MC.player.position().distanceTo(Vec3.atCenterOf(pos));
-                if (current < distance && current <= radius.getValue() && canSee(pos)) {
+                if (current < distance && withinRenderDistance(pos) && canSee(pos)) {
                     first = candidate;
                     distance = current;
                 }
