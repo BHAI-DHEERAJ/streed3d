@@ -28,6 +28,7 @@ import net.aoba.module.Module;
 import net.aoba.module.AvailableModules;
 import net.aoba.module.modules.render.FarmESP;
 import net.aoba.module.modules.render.BaseESP;
+import net.aoba.module.modules.render.BaseFinder;
 import net.aoba.module.modules.render.AncientDebrisFinder;
 import net.aoba.module.modules.render.Fov;
 import net.aoba.module.modules.combat.Aimbot;
@@ -132,6 +133,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 	public ChestESP chestesp = new ChestESP();
 	public FarmESP farmEsp = new FarmESP();
 	public BaseESP baseEsp = new BaseESP();
+	public BaseFinder baseFinder = new BaseFinder();
 	public AncientDebrisFinder ancientDebrisFinder = new AncientDebrisFinder();
 	public Fov fov = new Fov();
 	public Criticals criticals = new Criticals();
