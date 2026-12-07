@@ -60,6 +60,16 @@ public class Page {
 		}
 	}
 
+    /** Keep draggable windows accessible after resolution changes. */
+    public void clampWindows(int width, int height) {
+        for (Window window : tabs) {
+            var b = net.aoba.gui.navigation.clickgui.ClassicLayout.clamp(window.position.getX(), window.position.getY(),
+                    window.position.getWidth(), window.position.getHeight(), width, height);
+            window.position.setX(b.x()); window.position.setY(b.y());
+            window.position.setWidth(b.width()); window.position.setHeight(b.height());
+        }
+    }
+
 	public void update() {
 		if (isVisible) {
 			Iterator<Window> tabIterator = tabs.iterator();

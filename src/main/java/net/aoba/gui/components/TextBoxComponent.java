@@ -297,4 +297,9 @@ public class TextBoxComponent extends Component implements KeyDownListener {
 		if (!newValue)
 			setListeningForKey(false);
 	}
+    @Override public void dispose() {
+        GuiManager.clearFocus(this);
+        super.dispose();
+    }
+
 }

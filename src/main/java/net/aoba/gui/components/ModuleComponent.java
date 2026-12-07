@@ -20,6 +20,9 @@ import net.aoba.gui.GuiManager;
 import net.aoba.gui.UIElement;
 import net.aoba.gui.UIProperty;
 import net.aoba.gui.colors.Colors;
+import net.aoba.gui.colors.Color;
+import net.aoba.managers.SettingManager;
+import net.aoba.gui.types.Rectangle;
 import net.aoba.gui.navigation.CloseableWindow;
 import net.aoba.gui.types.BindingMode;
 import net.aoba.gui.types.GridDefinition;
@@ -38,6 +41,10 @@ import net.aoba.utils.types.MouseButton;
 
 public class ModuleComponent extends Component {
 	private static final Shader DEFAULT_SHADER = Shader.solid(Colors.Transparent);
+    private static final Shader ORANGE = Shader.solid(new Color(255, 106, 0));
+    private static final Shader DIM = Shader.solid(new Color(195, 195, 195));
+    private static final Shader HOVER = Shader.solid(new Color(255, 255, 255, 18));
+    private RectangleSetting savedSettingsPosition;
 	private static final Map<Module, CloseableWindow> openSettingsWindows = new HashMap<>();
 
 	private final StringComponent nameComponent;
@@ -69,8 +76,15 @@ public class ModuleComponent extends Component {
 		if(oldValue != null)
 			oldValue.state.removeOnUpdate(stateListener);
 
-		if(newValue != null)
-			newValue.state.addOnUpdate(stateListener);
+        if (newValue != null) {
+            newValue.state.addOnUpdate(stateListener);
+            if (savedSettingsPosition == null) {
+                savedSettingsPosition = RectangleSetting.builder().id("classic_settings_" + newValue.getName().toLowerCase(java.util.Locale.ROOT) + "_position")
+                        .displayName(newValue.getName() + " Settings Position")
+                        .defaultValue(new Rectangle(-1, -1, 270, 320)).build();
+                SettingManager.registerGlobalSetting(savedSettingsPosition);
+            }
+        }
 	}
 	
 	private void moduleStateChanged(Boolean state) {
@@ -83,22 +97,25 @@ public class ModuleComponent extends Component {
 		setProperty(UIElement.BorderThicknessProperty, 0f);
 		
 		toggleRectangleComponent = new RectangleComponent();
-		toggleRectangleComponent.setProperty(UIElement.PaddingProperty, new Thickness(8f, 6f));
-		toggleRectangleComponent.bindProperty(UIElement.CornerRadiusProperty, GuiManager.roundingRadius);
+		toggleRectangleComponent.setProperty(UIElement.PaddingProperty, new Thickness(4f, 2f));
+		toggleRectangleComponent.unbindProperty(UIElement.CornerRadiusProperty);
+        toggleRectangleComponent.setProperty(UIElement.CornerRadiusProperty, 0f);
 		GridComponent grid = new GridComponent();
 		grid.addColumnDefinition(new GridDefinition(1f, RelativeUnit.Relative));
 		grid.addColumnDefinition(new GridDefinition(RelativeUnit.Auto));
 		grid.setProperty(UIElement.MarginProperty, null);
 		
 		nameComponent = new StringComponent();
+        nameComponent.setProperty(StringComponent.FontSizeProperty, 10f);
 		nameComponent.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		nameComponent.setProperty(UIElement.IsHitTestVisibleProperty, true);
 		nameComponent.setOnClicked(this::onModuleTextClicked);
 
 		grid.addChild(nameComponent);
 		gearComponent = new PolygonComponent(PolygonBank.GEAR);
-		gearComponent.setProperty(UIElement.WidthProperty, 16f);
-		gearComponent.setProperty(UIElement.HeightProperty, 16f);
+		gearComponent.setProperty(UIElement.WidthProperty, 11f);
+        gearComponent.setProperty(UIElement.ForegroundProperty, ORANGE);
+		gearComponent.setProperty(UIElement.HeightProperty, 11f);
 		gearComponent.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		gearComponent.setOnClicked(this::onGearClicked);
 		grid.addChild(gearComponent);
@@ -157,9 +174,7 @@ public class ModuleComponent extends Component {
 
 			CloseableWindow existing = openSettingsWindows.get(module);
 			if (existing != null) {
-				Aoba.getInstance().guiManager.removeWindow(existing, "Modules");
-				existing.dispose();
-				openSettingsWindows.remove(module);
+                existing.close();
 				e.cancel();
 				return;
 			}
@@ -170,15 +185,24 @@ public class ModuleComponent extends Component {
 
 			float screenWidth = MC.getWindow().getScreenWidth();
 			float screenHeight = MC.getWindow().getScreenHeight();
-			float settingsX = Math.max(0f, Math.min(actualX + actualWidth + 1, screenWidth - 320f));
-			float settingsY = Math.max(0f, Math.min(actualY, screenHeight - 120f));
-			CloseableWindow settingsTab = new CloseableWindow(module.getName(), settingsX, settingsY);
-			settingsTab.setProperty(UIElement.MinWidthProperty, 320.0f);
+			float settingsX = Math.max(0f, Math.min(actualX + actualWidth + 1, screenWidth - 270f));
+			float settingsY = Math.max(0f, Math.min(actualY, screenHeight - 320f));
+            CloseableWindow settingsTab = new CloseableWindow("classic_settings_window_" + module.getName(), settingsX, settingsY);
+            SettingManager.unregisterGlobalSetting(settingsTab.position);
+            if (savedSettingsPosition.getX() < 0 || savedSettingsPosition.getY() < 0)
+                savedSettingsPosition.setSize(new Rectangle(settingsX, settingsY, 270, Math.min(320, screenHeight)));
+            settingsTab.position = savedSettingsPosition;
+            Consumer<Rectangle> positionListener = ignored -> settingsTab.invalidateMeasure();
+            savedSettingsPosition.addOnUpdate(positionListener);
+            settingsTab.setProperty(UIElement.MinWidthProperty, 180f);
+            settingsTab.setProperty(UIElement.MinHeightProperty, 60f);
 			StackPanelComponent stackPanel = new StackPanelComponent();
-			stackPanel.setProperty(UIElement.MarginProperty, new Thickness(4f));
-			stackPanel.setSpacing(8f);
+			stackPanel.setProperty(UIElement.MarginProperty, new Thickness(2f));
+			stackPanel.setSpacing(3f);
 			StringComponent titleComponent = new StringComponent(module.getName() + " Settings");
 			titleComponent.setProperty(UIElement.IsHitTestVisibleProperty, false);
+            titleComponent.setProperty(StringComponent.FontSizeProperty, 11f);
+            titleComponent.setProperty(UIElement.ForegroundProperty, ORANGE);
 			stackPanel.addChild(titleComponent);
 
 			stackPanel.addChild(new SeparatorComponent());
@@ -196,7 +220,23 @@ public class ModuleComponent extends Component {
 					slider.bindProperty(SliderComponent.ValueProperty, setting, BindingMode.TwoWay);
 					slider.setProperty(SliderComponent.HeaderProperty, setting.displayName);
 					c = slider;
-				} else if (setting instanceof RangeSetting rangeSetting) {
+                } else if (setting instanceof IntegerSetting integerSetting) {
+                    SliderComponent slider = new SliderComponent();
+                    slider.setProperty(SliderComponent.MinimumProperty, (float) integerSetting.min_value);
+                    slider.setProperty(SliderComponent.MaximumProperty, (float) integerSetting.max_value);
+                    slider.setProperty(SliderComponent.StepProperty, (float) integerSetting.step);
+                    slider.setProperty(SliderComponent.ValueProperty, integerSetting.getValue().floatValue());
+                    slider.setProperty(SliderComponent.HeaderProperty, setting.displayName);
+                    slider.setOnValueChanged(v -> integerSetting.setValue(Math.round(v)));
+                    c = slider;
+                } else if (setting instanceof StringSetting) {
+                    StackPanelComponent textStack = new StackPanelComponent();
+                    textStack.addChild(new StringComponent(setting.displayName));
+                    TextBoxComponent input = new TextBoxComponent();
+                    input.bindProperty(TextBoxComponent.TextProperty, setting, BindingMode.TwoWay);
+                    textStack.addChild(input);
+                    c = textStack;
+                } else if (setting instanceof RangeSetting rangeSetting) {
 					RangeComponent range = new RangeComponent();
 					range.setProperty(RangeComponent.MinimumProperty, rangeSetting.min_value);
 					range.setProperty(RangeComponent.MaximumProperty, rangeSetting.max_value);
@@ -227,25 +267,8 @@ public class ModuleComponent extends Component {
 					ExpanderComponent entitiesExpander = new ExpanderComponent(setting.displayName);
 					entitiesExpander.setContent(new EntitiesComponent((EntitiesSetting) setting));
 					c = entitiesExpander;
-				} else if (setting instanceof EnumSetting) {
-					if (setting.getValue() instanceof EasingFunction) {
-						ExpanderComponent easingExpander = new ExpanderComponent(setting.displayName);
-						EasingComponent easingComponent = new EasingComponent();
-						easingComponent.bindProperty(EasingComponent.SelectedValueProperty, setting, BindingMode.TwoWay);
-						easingExpander.setContent(easingComponent);
-						c = easingExpander;
-					} else {
-						StackPanelComponent comboStack = new StackPanelComponent();
-
-						StringComponent enumHeader = new StringComponent();
-						enumHeader.setProperty(StringComponent.TextProperty, setting.displayName);
-						comboStack.addChild(enumHeader);
-						ComboBoxComponent comboBox = new ComboBoxComponent();
-						comboBox.setProperty(ComboBoxComponent.ItemsSourceProperty, Arrays.asList(setting.getValue().getClass().getEnumConstants()));
-						comboBox.bindProperty(ComboBoxComponent.SelectedItemProperty, setting, BindingMode.TwoWay);
-						comboStack.addChild(comboBox);
-						c = comboStack;
-					}
+                } else if (setting instanceof EnumSetting<?> enumSetting) {
+                    c = new EnumCycleComponent(enumSetting);
 				} else if (setting instanceof HotbarSetting) {
 					c = new HotbarComponent((HotbarSetting) setting);
 				} else if(setting instanceof KeybindSetting) {
@@ -267,10 +290,12 @@ public class ModuleComponent extends Component {
 			settingsScroll.setContent(stackPanel);
 			settingsTab.setContent(settingsScroll);
 
-			settingsTab.setProperty(UIElement.MinWidthProperty, 300.0f);
-			settingsTab.setProperty(UIElement.MaxWidthProperty, 600f);
-			settingsTab.setSizeToContent(SizeToContent.Height);
-			settingsTab.setOnClose(() -> openSettingsWindows.remove(module));
+            settingsTab.setProperty(UIElement.MaxWidthProperty, 400f);
+            settingsTab.setSizeToContent(SizeToContent.None);
+            settingsTab.setOnClose(() -> {
+                savedSettingsPosition.removeOnUpdate(positionListener);
+                openSettingsWindows.remove(module);
+            });
 			openSettingsWindows.put(module, settingsTab);
 			Aoba.getInstance().guiManager.addWindow(settingsTab, "Modules");
 			settingsTab.initialize();
@@ -279,28 +304,17 @@ public class ModuleComponent extends Component {
 	}
 	
 	private void updateStyling() {
-		Module module = getProperty(ModuleComponent.ModuleProperty);
-
-		if(module == null) {
-			nameComponent.setProperty(ForegroundProperty, Shader.solid(Colors.White));
-			toggleRectangleComponent.unbindProperty(UIElement.BackgroundProperty);
-			toggleRectangleComponent.setProperty(UIElement.BackgroundProperty, DEFAULT_SHADER);
-			return;
-		}
-
-		if (module.isDetectable(AOBA.moduleManager.antiCheat.getValue())) {
-			nameComponent.setProperty(ForegroundProperty, Shader.solid(Colors.Gray));
-		} else {
-			nameComponent.setProperty(ForegroundProperty, Shader.solid(Colors.White));
-		}
-
-		// Set state rectangle color based on module state.
-		if(module.state.getValue()) {
-			toggleRectangleComponent.unbindProperty(UIElement.BackgroundProperty);
-			toggleRectangleComponent.bindProperty(UIElement.BackgroundProperty, GuiManager.buttonBackgroundColor);
-		}else {
-			toggleRectangleComponent.unbindProperty(UIElement.BackgroundProperty);
-			toggleRectangleComponent.setProperty(UIElement.BackgroundProperty, DEFAULT_SHADER);
-		}
-	}
+        Module module = getProperty(ModuleComponent.ModuleProperty);
+        nameComponent.setProperty(ForegroundProperty, module != null && module.state.getValue() ? ORANGE : DIM);
+        toggleRectangleComponent.unbindProperty(UIElement.BackgroundProperty);
+        toggleRectangleComponent.setProperty(UIElement.BackgroundProperty, DEFAULT_SHADER);
+    }
+    @Override public void draw(net.aoba.rendering.Renderer2D renderer, float partialTicks) {
+        if (!getProperty(UIElement.IsVisibleProperty)) return;
+        if (getProperty(UIElement.IsHoveredProperty)) {
+            var rect = getActualSize();
+            renderer.drawBox(rect.x(), rect.y(), rect.width(), rect.height(), HOVER);
+        }
+        super.draw(renderer, partialTicks);
+    }
 }

@@ -68,6 +68,10 @@ public class SettingManager {
 		globalSettings.add(setting);
 	}
 
+    public static void unregisterGlobalSetting(Setting<?> setting) {
+        globalSettings.remove(setting);
+    }
+
 	public static void setCurrentConfig(String name) {
 		if (configNames.contains(name)) {
 			currentConfig.setValue(name);

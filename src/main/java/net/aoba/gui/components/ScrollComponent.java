@@ -185,7 +185,7 @@ public class ScrollComponent extends Component implements MouseScrollListener {
 
 	@Override
 	public void onMouseScroll(MouseScrollEvent event) {
-		if (Aoba.getInstance().guiManager.isClickGuiOpen() && getProperty(UIElement.IsHoveredProperty)) {
+		if (!event.isCancelled() && Aoba.getInstance().guiManager.isClickGuiOpen() && getProperty(UIElement.IsHoveredProperty)) {
 			if (totalContentHeight <= actualSize.height())
 				return;
 
@@ -202,4 +202,10 @@ public class ScrollComponent extends Component implements MouseScrollListener {
 			event.cancel();
 		}
 	}
+    @Override public void dispose() {
+        Aoba.getInstance().eventManager.RemoveListener(MouseScrollListener.class, this);
+        super.dispose();
+        scrollbar.dispose();
+    }
+
 }

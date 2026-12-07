@@ -85,32 +85,36 @@ public class SliderComponent extends Component {
 
 		setProperty(UIElement.IsHitTestVisibleProperty, true);
 		StackPanelComponent stack = new StackPanelComponent();
-		stack.setSpacing(4f);
+		stack.setSpacing(2f);
 		
 		GridComponent grid = new GridComponent();
 		grid.addColumnDefinition(new GridDefinition(1f, RelativeUnit.Relative));
 		grid.addColumnDefinition(new GridDefinition(RelativeUnit.Auto));
 
 		headerComponent = new StringComponent("");
+        headerComponent.setProperty(StringComponent.FontSizeProperty, 10f);
 		headerComponent.setProperty(StringComponent.TextProperty, getProperty(HeaderProperty));
 		headerComponent.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		grid.addChild(headerComponent);
 
 		valueComponent = new StringComponent(String.format("%.02f", getProperty(ValueProperty)));
+        valueComponent.setProperty(StringComponent.FontSizeProperty, 10f);
 		valueComponent.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		valueComponent.setProperty(StringComponent.TextWrappingProperty, TextWrapping.NoWrap);
 		grid.addChild(valueComponent);
 		stack.addChild(grid);
 
 		PanelComponent barContainer = new PanelComponent();
-		barContainer.setProperty(UIElement.HeightProperty, 14f);
+		barContainer.setProperty(UIElement.HeightProperty, 4f);
 
 		trackBar = new RectangleComponent();
-		trackBar.setProperty(BackgroundProperty, Shader.solid(new Color(255, 255, 255, 100)));
+		trackBar.setProperty(BackgroundProperty, Shader.solid(new Color(100, 100, 100, 160)));
+        trackBar.unbindProperty(CornerRadiusProperty); trackBar.setProperty(CornerRadiusProperty, 0f);
 		barContainer.addChild(trackBar);
 
 		fillBar = new RectangleComponent();
-		fillBar.bindProperty(BackgroundProperty, GuiManager.foregroundColor);
+		fillBar.setProperty(BackgroundProperty, Shader.solid(new Color(255, 106, 0)));
+        fillBar.unbindProperty(CornerRadiusProperty); fillBar.setProperty(CornerRadiusProperty, 0f);
 		fillBar.setProperty(UIElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
 		barContainer.addChild(fillBar);
 

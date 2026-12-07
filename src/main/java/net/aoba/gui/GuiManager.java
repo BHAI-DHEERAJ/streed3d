@@ -47,7 +47,9 @@ import net.aoba.gui.navigation.HudWindow;
 import net.aoba.gui.navigation.Page;
 import net.aoba.gui.navigation.Popup;
 import net.aoba.gui.navigation.Window;
-import net.aoba.gui.navigation.clickgui.ClickGuiWindow;
+import net.aoba.gui.navigation.clickgui.CategoryPanel;
+import net.aoba.gui.navigation.clickgui.ClassicLayout;
+import net.aoba.gui.navigation.clickgui.SearchPanel;
 import net.aoba.gui.navigation.huds.ArmorHud;
 import net.aoba.gui.navigation.huds.CoordsHud;
 import net.aoba.gui.navigation.huds.DayHud;
@@ -110,7 +112,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 	private static UIElement focusedElement = null;
 	private final HashMap<Object, Window> pinnedHuds = new HashMap<Object, Window>();
 	private Popup popup;
-	private ClickGuiWindow clickGuiWindow;
+	private final List<CategoryPanel> categoryPanels = new ArrayList<>();
 
 	// Tab Control and Pages
 	public TabComponent clickGuiTabControl;
@@ -260,9 +262,14 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 				moduleArrayListHud, watermarkHud, coordsHud, netherCoordsHud, fpsHud, pingHud, speedHud, inputHud);
 		hudPane.addWindow(new UIOptionsWindow());
 		hudPane.addWindow(new ToggleHudsTab(huds));
-		clickGuiWindow = new ClickGuiWindow(Aoba.getInstance().moduleManager.modules,
-				MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
-		modulesPane.addWindow(clickGuiWindow);
+        String[] categories = { "Movement", "Render", "Combat", "Misc", "World" };
+        for (int i = 0; i < categories.length; i++) {
+            CategoryPanel panel = new CategoryPanel(categories[i], Aoba.getInstance().moduleManager.modules,
+                    ClassicLayout.category(i, MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight()));
+            categoryPanels.add(panel);
+            modulesPane.addWindow(panel);
+        }
+        modulesPane.addWindow(new SearchPanel(categoryPanels));
 		pages.add(modulesPane);
 		clickGuiTabControl.addChild(new TabItemComponent("Modules"));
 		clickGuiTabControl.setOnSelectionChanged(idx -> modulesPane.setVisible(idx == 0));
@@ -356,10 +363,14 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 
 	@Override
 	public void onKeyDown(KeyDownEvent event) {
+        if (clickGuiOpen && event.GetKey() == InputConstants.KEY_ESCAPE && !isKeyboardInputActive) {
+            setClickGuiOpen(false); toggleMouse(); event.cancel(); return;
+        }
 		Keybind clickguiKeybind = clickGuiButton.getValue();
 		if (clickguiKeybind.getKeyCode() == event.GetKey() && MC.gui.screen() == null && !isKeyboardInputActive) {
 			setClickGuiOpen(!clickGuiOpen);
 			toggleMouse();
+            event.cancel();
 		}
 	}
 
@@ -385,6 +396,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 	@Override
 	public void onTick(TickEvent.Post event) {
 		if (clickGuiOpen) {
+            modulesPane.clampWindows(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
 			clickGuiTabControl.update();
 			int selectedIdx = clickGuiTabControl.getSelectedIndex();
 			if (selectedIdx >= 0 && selectedIdx < pages.size())
@@ -425,10 +437,6 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 		matrixStack.scale(uiScale, uiScale);
 		// Render ClickGUI and Topbar
 		if (clickGuiOpen) {
-			renderer.drawBox(0, 0, window.getScreenWidth(), window.getScreenHeight(),
-					Shader.solid(new Color(26, 26, 26, 100)));
-
-
 			// Draw selected page's windows
 			int selectedIdx = clickGuiTabControl.getSelectedIndex();
 			if (selectedIdx >= 0 && selectedIdx < pages.size())
@@ -473,8 +481,11 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 
 	public void setClickGuiOpen(boolean state) {
 		clickGuiOpen = state;
-		if (state && clickGuiWindow != null)
-			clickGuiWindow.fitToScreen(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
+        if (state) {
+            for (CategoryPanel panel : categoryPanels)
+                panel.clampToScreen(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
+            modulesPane.clampWindows(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
+        }
 		setTooltip(null);
 		if (!state) {
 			requestFocus(null);

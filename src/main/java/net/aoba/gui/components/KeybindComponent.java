@@ -93,7 +93,7 @@ public class KeybindComponent extends Component implements KeyDownListener {
 		keyButton.bindProperty(UIElement.BackgroundProperty, GuiManager.componentBackgroundColor);
 		keyButton.bindProperty(UIElement.BorderProperty, GuiManager.componentBorderColor);
 		keyButton.bindProperty(UIElement.CornerRadiusProperty, GuiManager.roundingRadius);
-		keyButton.setProperty(UIElement.PaddingProperty, new Thickness(10f, 4f, 10f, 4f));
+		keyButton.setProperty(UIElement.PaddingProperty, new Thickness(5f, 2f, 5f, 2f));
 		keyButton.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 
 		keyTextComponent = new StringComponent("N/A");
@@ -117,7 +117,7 @@ public class KeybindComponent extends Component implements KeyDownListener {
 	private String getKeyDisplayText() {
 		Keybind keybind = getProperty(SelectedKeyProperty);
 		if (keybind == null || keybind.getKey() == InputConstants.UNKNOWN)
-			return "N/A";
+			return "Not Bound";
 		return keybind.getKey().getDisplayName().getString();
 	}
 
@@ -161,4 +161,9 @@ public class KeybindComponent extends Component implements KeyDownListener {
 	public void setOnChanged(Consumer<Keybind> consumer) {
 		this.onChanged = consumer;
 	}
+    @Override public void dispose() {
+        GuiManager.clearFocus(this);
+        super.dispose();
+    }
+
 }

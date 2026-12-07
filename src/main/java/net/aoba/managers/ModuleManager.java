@@ -223,6 +223,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 			LogUtils.getLogger().error("Error initializing Aoba modules: " + e.getMessage());
 		}
 
+        SettingManager.registerSetting(antiCheat);
 		// Registers all Module settings to the settings manager.
 		for (Module module : modules) {
 			for (Setting<?> setting : module.getSettings()) {
@@ -256,7 +257,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 
 	@Override
 	public void onKeyDown(KeyDownEvent event) {
-		if (GuiManager.isKeyboardInputActive())
+		if (GuiManager.isKeyboardInputActive() || (Aoba.getInstance().guiManager != null && Aoba.getInstance().guiManager.isClickGuiOpen()))
 			return;
 		if (event.GetKey() == InputConstants.UNKNOWN.getValue())
 			return;

@@ -55,6 +55,10 @@ public class KeyboardHandlerMixin {
                 }
             }
 
+            if (aoba != null && aoba.guiManager != null && aoba.guiManager.isClickGuiOpen()) {
+                ci.cancel();
+                return;
+            }
             if (MC.gui.screen() == null && MC.gui.overlay() == null && !aoba.guiManager.isClickGuiOpen()) {
                 if (key == InputConstants.KEY_PERIOD) {
                     MC.gui.setScreen(new ChatScreen("", false));
