@@ -55,7 +55,7 @@ public final class SpawnMinimap extends Module implements Render2DListener {
     @Override public void onToggle() { }
 
     @Override public void onRender(Render2DEvent event) {
-        if (MC.player == null || MC.level == null || MC.options.hideGui) return;
+        if (MC.player == null || MC.level == null) return;
         Renderer2D r = event.getRenderer();
         Font font = GuiManager.fontSetting.getValue().getRenderer();
         float screenW = (float) MC.getWindow().getWidth() / MC.getWindow().getGuiScale();
