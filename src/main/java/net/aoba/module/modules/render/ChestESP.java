@@ -17,6 +17,9 @@ import net.aoba.module.Module;
 import net.aoba.rendering.shaders.Shader;
 import net.aoba.settings.types.ShaderSetting;
 import net.aoba.settings.types.FloatSetting;
+import net.aoba.settings.types.EnumSetting;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.aoba.utils.ModuleUtils;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -36,12 +39,17 @@ public class ChestESP extends Module implements Render3DListener {
 			.displayName("Line Thickness").description("Adjust the thickness of the ESP box lines").defaultValue(2f)
 			.minValue(0f).maxValue(5f).step(0.1f).build();
 
+	private final EnumSetting<EspDrawMode> mode = EnumSetting.<EspDrawMode>builder().id("storageesp_mode")
+			.displayName("Draw Mode").description("Boxes, tracers, or both.").defaultValue(EspDrawMode.Boxes).build();
+	private final FloatSetting range = FloatSetting.builder().id("storageesp_range").displayName("Range")
+			.description("Maximum storage distance.").defaultValue(64f).minValue(8f).maxValue(128f).step(4f).build();
+
 	public ChestESP() {
 		super("StorageESP");
 		setCategory(Category.of("Render"));
 		setDescription("Highlights chests, barrels, shulker boxes, hoppers and dispensers.");
 
-		addSettings(color, lineThickness);
+		addSettings(color, lineThickness, mode, range);
 	}
 
 	@Override
@@ -61,14 +69,20 @@ public class ChestESP extends Module implements Render3DListener {
 
 	@Override
 	public void onRender(Render3DEvent event) {
+		if (MC.player == null || MC.level == null) return;
+		Entity camera = MC.getCameraEntity() == null ? MC.player : MC.getCameraEntity();
+		Vec3 start = camera.getEyePosition().add(camera.getViewVector(1f));
 		ModuleUtils.getTileEntities().forEach(blockEntity -> {
 			if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof TrappedChestBlockEntity
 					|| blockEntity instanceof BarrelBlockEntity || blockEntity instanceof EnderChestBlockEntity
 					|| blockEntity instanceof ShulkerBoxBlockEntity || blockEntity instanceof HopperBlockEntity
 					|| blockEntity instanceof DispenserBlockEntity) {
 				AABB box = new AABB(blockEntity.getBlockPos());
-				event.getRenderer().drawBox(box, color.getValue(),
-						lineThickness.getValue().floatValue());
+				if (MC.player.position().distanceToSqr(box.getCenter()) > range.getValueSqr()) return;
+				if (mode.getValue() != EspDrawMode.Tracers)
+					event.getRenderer().drawBox(box, color.getValue(), lineThickness.getValue());
+				if (mode.getValue() != EspDrawMode.Boxes)
+					event.getRenderer().drawLine(start, box.getCenter(), color.getValue(), lineThickness.getValue());
 			}
 		});
 	}

@@ -17,3 +17,9 @@ The remaining upstream module classes and internal fields are retained for compa
 See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for the scope and limitations of the preliminary security review. Do not treat this source import or its build as a security certification.
 
 The ClickGUI uses one centered module browser with category filters, search and scrollable settings. Recent module rewrites simplify Triggerbot (crosshair target and attack cooldown), AutoEat (hunger-based hotbar food), ItemESP and Tracer. Tracer targets only other players; Fullbright has an adjustable brightness boost and leaves the saved Minecraft gamma unchanged. The remaining requested modules still use the earlier implementations.
+
+## Farm ESP
+
+FarmESP incrementally searches loaded blocks near the player, clusters nearby redstone, machinery, storage, rails and crop blocks, and uses a configurable confidence score before highlighting a group. Nearby water, lava, trapdoors, fence gates, slime, honey, soul sand, magma and TNT are shown only around a qualifying group; minecarts are shown only near one. Toggle categories, choose boxes/tracers/both, set range and confidence, and choose whether to require line of sight. A small HUD lists representative block names, approximate distances and scores. StorageESP also offers boxes, tracers or both.
+
+This is a heuristic, not proof of player placement: Minecraft normally exposes no placement history to clients. Naturally generated structures can be false positives, and scattered or vertical farms may be missed. The scan is bounded to loaded chunks, a vertical range of at most 16 blocks, 1,200 candidates and 200 rendered markers, and is processed over multiple ticks. It does not inspect dispenser inventories or verify component orientation.
