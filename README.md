@@ -10,7 +10,7 @@ The imported upstream build targets Minecraft 26.3 and Fabric; its dependency ve
 
 ## Modules and ClickGUI
 
-Open the ClickGUI with **Right Shift**. Category panels can be dragged; left-click a module to toggle it and right-click its name or use the gear to open its settings and keybind. The client exposes Triggerbot, StorageESP (chests and barrels), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
+Open the ClickGUI with **Right Shift**. Category panels can be dragged; left-click a module to toggle it and right-click its name or use the gear to open its settings and keybind. The client exposes Triggerbot, StorageESP (chests, barrels, shulker boxes, hoppers and dispensers), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
 
 The remaining upstream module classes and internal fields are retained for compatibility with existing mixins but are not registered or available for activation. Third-party addon modules are not loaded into the module list. Use modules only where permitted by the server's rules.
 

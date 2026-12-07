@@ -20,6 +20,10 @@ import net.aoba.settings.types.FloatSetting;
 import net.aoba.utils.ModuleUtils;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 
@@ -35,7 +39,7 @@ public class ChestESP extends Module implements Render3DListener {
 	public ChestESP() {
 		super("StorageESP");
 		setCategory(Category.of("Render"));
-		setDescription("Highlights chests, trapped chests and barrels.");
+		setDescription("Highlights chests, barrels, shulker boxes, hoppers and dispensers.");
 
 		addSettings(color, lineThickness);
 	}
@@ -59,7 +63,9 @@ public class ChestESP extends Module implements Render3DListener {
 	public void onRender(Render3DEvent event) {
 		ModuleUtils.getTileEntities().forEach(blockEntity -> {
 			if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof TrappedChestBlockEntity
-					|| blockEntity instanceof BarrelBlockEntity) {
+					|| blockEntity instanceof BarrelBlockEntity || blockEntity instanceof EnderChestBlockEntity
+					|| blockEntity instanceof ShulkerBoxBlockEntity || blockEntity instanceof HopperBlockEntity
+					|| blockEntity instanceof DispenserBlockEntity) {
 				AABB box = new AABB(blockEntity.getBlockPos());
 				event.getRenderer().drawBox(box, color.getValue(),
 						lineThickness.getValue().floatValue());
