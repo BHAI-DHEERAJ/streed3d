@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 
 import net.aoba.Aoba;
 import net.aoba.AobaClient;
+import net.aoba.module.modules.render.BrightnessPolicy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -63,7 +64,10 @@ public class OptionsMixin {
 		if(aoba.moduleManager == null || aoba.moduleManager.fullbright == null || aoba.moduleManager.xray == null)
 			return;
 
-		if (aoba.moduleManager.fullbright.state.getValue() || aoba.moduleManager.xray.state.getValue()) {
+		var override = BrightnessPolicy.overrideGamma(aoba.moduleManager.fullbright.state.getValue(),
+				aoba.moduleManager.xray.state.getValue(), aoba.moduleManager.fullbright.getBrightness());
+		if (override.isPresent()) {
+			fullbrightOption.set(override.getAsDouble());
 			cir.setReturnValue(fullbrightOption);
 		}
 	}

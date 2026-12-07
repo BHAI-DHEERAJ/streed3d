@@ -1,37 +1,26 @@
-/*
- * Aoba Hacked Client
- * Copyright (C) 2019-2024 coltonk9043
- *
- * Licensed under the GNU General Public License, Version 3 or later.
- * See <http://www.gnu.org/licenses/>.
- */
-
+/* CypherV6. Licensed under GPL-3.0-or-later. */
 package net.aoba.module.modules.render;
 
 import net.aoba.module.Category;
 import net.aoba.module.Module;
+import net.aoba.settings.types.FloatSetting;
 
+/** Brightens the rendered world without modifying the user's saved gamma option. */
 public class Fullbright extends Module {
+    private final FloatSetting brightness = FloatSetting.builder().id("fullbright_brightness")
+            .displayName("Brightness")
+            .description("Brightness boost while Fullbright is enabled.")
+            .defaultValue(16f).minValue(1f).maxValue(100f).step(1f).build();
 
-	// private double previousValue = 0.0;
-	public Fullbright() {
-		super("Fullbright");
-		setCategory(Category.of("Render"));
-		setDescription("Maxes out the brightness.");
-	}
+    public Fullbright() {
+        super("Fullbright");
+        setCategory(Category.of("Render"));
+        setDescription("Brightens dark areas without changing your saved brightness.");
+        addSetting(brightness);
+    }
 
-	@Override
-	public void onDisable() {
-
-	}
-
-	@Override
-	public void onEnable() {
-
-	}
-
-	@Override
-	public void onToggle() {
-
-	}
+    public double getBrightness() { return brightness.getValue(); }
+    @Override public void onEnable() { }
+    @Override public void onDisable() { }
+    @Override public void onToggle() { }
 }
