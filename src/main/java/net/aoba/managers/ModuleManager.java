@@ -115,6 +115,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 	public AutoCrystal autocrystal = new AutoCrystal();
 	public AutoEat autoeat = new AutoEat();
 	public AutoFarm autofarm = new AutoFarm();
+	public AutoMine autoMine = new AutoMine();
 	public AutoFish autofish = new AutoFish();
 	public AntiHunger antihunger = new AntiHunger();
 	public AutoOminousBottle autoOminousBottle = new AutoOminousBottle();

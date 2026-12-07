@@ -10,7 +10,7 @@ The imported upstream build targets Minecraft 26.3 and Fabric; its dependency ve
 
 ## Modules and ClickGUI
 
-Open the ClickGUI with **Right Shift**. Use the sidebar to choose a category or search for a module. Left-click a module to toggle it; right-click its name or use the gear to open its settings and keybind. The client exposes Triggerbot, StorageESP (chests, barrels, shulker boxes, hoppers and dispensers), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
+Open the ClickGUI with **Right Shift**. Use the sidebar to choose a category or search for a module. Left-click a module to toggle it; right-click its name or use the gear to open its settings and keybind. The client exposes AutoMine, Triggerbot, StorageESP (chests, barrels, shulker boxes, hoppers and dispensers), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
 
 The remaining upstream module classes and internal fields are retained for compatibility with existing mixins but are not registered or available for activation. Third-party addon modules are not loaded into the module list. Use modules only where permitted by the server's rules.
 
@@ -43,3 +43,7 @@ The remaining work should add render-only hooks for the farm optimizer; build co
 ### Remaining scope
 
 Base Finder is partial as described above. Farm Optimizer, Donut Wheel, Auto RTP, Auto Base Hunt, Auto Sell and Region Map are not implemented. Server commands, failure messages and region boundaries require server-specific configuration or observations; base probability cannot be established reliably from ordinary client data. These features need their own implementation and testing rather than assumed server support. Existing FarmESP is a separate farm-structure heuristic, not a replacement for Base Finder or Farm Optimizer. No specification was provided for the unidentified remaining modules in the reference.
+
+## AutoMine
+
+Enable AutoMine in the World category of the ClickGUI (Right Shift), then look at a block to mine it continuously using normal Minecraft mining mechanics. It stops targeting when you look away, open a screen, release mouse capture or lose window focus; it does not attack entities. Right-click the module in the ClickGUI to configure its optional toggle or momentary keybind. Server protection and normal reach, tool and mining-speed rules still apply.

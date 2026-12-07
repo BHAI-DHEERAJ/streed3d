@@ -25,6 +25,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -139,6 +140,14 @@ public abstract class MinecraftMixin {
 		if (aobaSession != null)
 			return aobaSession;
 		return user;
+	}
+
+	/** Reuse vanilla's continuous block attack, including its reach, timing and server checks. */
+	@ModifyVariable(method = "continueAttack(Z)V", at = @At("HEAD"), argsOnly = true)
+	private boolean aoba$autoMine(boolean attacking) {
+		AobaClient client = Aoba.getInstance();
+		return client != null && client.moduleManager != null
+				? client.moduleManager.autoMine.continueAttack(attacking) : attacking;
 	}
 
 	@Inject(at = { @At(value = "HEAD") }, method = { "close()V" })
