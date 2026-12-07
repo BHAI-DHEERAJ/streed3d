@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "aoba",
+  "version": "${version}",
+  "name": "CypherV6",
+  "description": "CypherV6, a Fabric client based on Aoba Client.",
+  "authors": [
+    "Cocolots"
+  ],
+  "contact": {
+    "homepage": "https://aobaclient.com",
+    "sources": "https://github.com/coltonk9043/Aoba-Client",
+    "issues": "https://github.com/coltonk9043/Aoba-Client/issues",
+    "discord": "https://discord.gg/jEu6WfnyR6"
+  },
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/aoba/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "net.aoba.Aoba"
+    ]
+  },
+  "mixins": [
+    "aoba.mixins.json",
+    "aoba-sodium.mixins.json"
+  ],
+  "accessWidener": "aoba.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
