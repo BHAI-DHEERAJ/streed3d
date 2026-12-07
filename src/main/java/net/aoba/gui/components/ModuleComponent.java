@@ -161,7 +161,11 @@ public class ModuleComponent extends Component {
 			float actualY = actualSize.y();
 			float actualWidth = actualSize.width();
 
-			CloseableWindow settingsTab = new CloseableWindow(module.getName(), actualX + actualWidth + 1, actualY);
+			float screenWidth = MC.getWindow().getScreenWidth();
+			float screenHeight = MC.getWindow().getScreenHeight();
+			float settingsX = Math.max(0f, Math.min(actualX + actualWidth + 1, screenWidth - 320f));
+			float settingsY = Math.max(0f, Math.min(actualY, screenHeight - 120f));
+			CloseableWindow settingsTab = new CloseableWindow(module.getName(), settingsX, settingsY);
 			settingsTab.setProperty(UIElement.MinWidthProperty, 320.0f);
 			StackPanelComponent stackPanel = new StackPanelComponent();
 			stackPanel.setProperty(UIElement.MarginProperty, new Thickness(4f));
@@ -251,7 +255,10 @@ public class ModuleComponent extends Component {
 				}
 			}
 
-			settingsTab.setContent(stackPanel);
+			ScrollComponent settingsScroll = new ScrollComponent();
+			settingsScroll.setProperty(UIElement.MaxHeightProperty, Math.max(80f, screenHeight - settingsY - 30f));
+			settingsScroll.setContent(stackPanel);
+			settingsTab.setContent(settingsScroll);
 
 			settingsTab.setProperty(UIElement.MinWidthProperty, 300.0f);
 			settingsTab.setProperty(UIElement.MaxWidthProperty, 600f);

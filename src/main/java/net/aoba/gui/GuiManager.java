@@ -261,29 +261,12 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 		// Only create panels for registered modules, in a stable order.
 		List<Category> categories = Aoba.getInstance().moduleManager.modules.stream()
 				.map(Module::getCategory).distinct().sorted(java.util.Comparator.comparing(Category::getName)).toList();
-		float x = 20f, y = 55f;
-		for (Category category : categories) {
-			Window panel = new Window("CypherV6_" + category.getName(), x, y, 180f, 50f);
-			panel.setSizeToContent(SizeToContent.Height);
-			panel.setProperty(UIElement.PaddingProperty, new net.aoba.gui.types.Thickness(8f));
-			StackPanelComponent stack = new StackPanelComponent();
-			stack.setSpacing(2f);
-			StringComponent title = new StringComponent(category.getName().toUpperCase(java.util.Locale.ROOT));
-			title.setProperty(UIElement.FontWeightProperty, FontManager.WEIGHT_BOLD);
-			title.bindProperty(UIElement.ForegroundProperty, GuiManager.foregroundHeaderColor);
-			stack.addChild(title);
-			Aoba.getInstance().moduleManager.modules.stream()
-					.filter(module -> module.getCategory().equals(category))
-					.sorted(java.util.Comparator.comparing(Module::getName, String.CASE_INSENSITIVE_ORDER))
-					.forEach(module -> {
-						ModuleComponent row = new ModuleComponent();
-						row.setProperty(ModuleComponent.ModuleProperty, module);
-						stack.addChild(row);
-					});
-			panel.setContent(stack);
+		for (int i = 0; i < categories.size(); i++) {
+			var position = net.aoba.gui.navigation.clickgui.PanelLayout.position(i, categories.size(),
+					MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
+			Window panel = new net.aoba.gui.navigation.clickgui.CategoryPanel(categories.get(i),
+					Aoba.getInstance().moduleManager.modules, position.x(), position.y(), position.maxListHeight());
 			modulesPane.addWindow(panel);
-			x += 190f;
-			if (x + 180f > MC.getWindow().getScreenWidth()) { x = 20f; y += 300f; }
 		}
 		pages.add(modulesPane);
 		clickGuiTabControl.addChild(new TabItemComponent("Modules"));

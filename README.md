@@ -15,3 +15,5 @@ Open the ClickGUI with **Right Shift**. Category panels can be dragged; left-cli
 The remaining upstream module classes and internal fields are retained for compatibility with existing mixins but are not registered or available for activation. Third-party addon modules are not loaded into the module list. Use modules only where permitted by the server's rules.
 
 See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for the scope and limitations of the preliminary security review. Do not treat this source import or its build as a security certification.
+
+The ClickGUI uses scrollable category and settings panels. Recent module rewrites simplify Triggerbot (crosshair target and attack cooldown), AutoEat (hunger-based hotbar food), ItemESP and Tracer. The remaining requested modules still use the earlier implementations.
