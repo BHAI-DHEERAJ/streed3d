@@ -27,6 +27,7 @@ import net.aoba.module.AntiCheat;
 import net.aoba.module.Module;
 import net.aoba.module.AvailableModules;
 import net.aoba.module.modules.render.FarmESP;
+import net.aoba.module.modules.render.SpawnMinimap;
 import net.aoba.module.modules.render.BaseESP;
 import net.aoba.module.modules.render.BaseFinder;
 import net.aoba.module.modules.render.AncientDebrisFinder;
@@ -133,6 +134,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 	public Breadcrumbs breadcrumbs = new Breadcrumbs();
 	public ChestESP chestesp = new ChestESP();
 	public FarmESP farmEsp = new FarmESP();
+	public SpawnMinimap spawnMinimap = new SpawnMinimap();
 	public BaseESP baseEsp = new BaseESP();
 	public BaseFinder baseFinder = new BaseFinder();
 	public AncientDebrisFinder ancientDebrisFinder = new AncientDebrisFinder();

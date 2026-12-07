@@ -47,3 +47,9 @@ Base Finder is partial as described above. Farm Optimizer, Donut Wheel, Auto RTP
 ## AutoMine
 
 Enable AutoMine in the World category of the ClickGUI (Right Shift), then look at a block to mine it continuously using normal Minecraft mining mechanics. It stops targeting when you look away, open a screen, release mouse capture or lose window focus; it does not attack entities. Right-click the module in the ClickGUI to configure its optional toggle or momentary keybind. Server protection and normal reach, tool and mining-speed rules still apply.
+
+## SpawnMinimap
+
+Enable **SpawnMinimap** under Render in the Right Shift ClickGUI; right-click it to configure its keybind and settings. It is a north-up, coordinate-only display: no blocks, terrain, biomes or entities are read. The amber dot marks X=0, Z=0, and the cyan arrow marks the player and their facing. The view automatically expands to fit both markers; **Minimum half-span** controls the closest zoom. Size, background opacity, horizontal/vertical screen position, compass, coordinates and distance/bearing can be changed in the module settings and are saved with the profile.
+
+Distance is `sqrt(X² + Z²)` using the player's current dimension coordinates. The origin is always the numerical coordinate (0,0), not the world's actual spawn point or a home, and no Nether-to-Overworld coordinate conversion is applied. Actual spawn can be elsewhere; other dimensions do not provide an Overworld location from client coordinates alone.
