@@ -158,7 +158,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 	
 	public static ShaderSetting windowBackgroundColor = ShaderSetting.builder().id("ui_window_background_color")
 			.displayName("UI Background Color").description("Color of the background.")
-			.defaultValue(Shader.blur(new Color(55, 55, 55, 255), 60f, 5f)).build();
+			.defaultValue(Shader.solid(new Color(24, 25, 30, 245))).build();
 
 	public static ShaderSetting panelBackgroundColor = ShaderSetting.builder().id("ui_panel_background_color")
 			.displayName("UI Panel Background Color").description("Accent color of the background.")
@@ -166,7 +166,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 
 	public static ShaderSetting buttonBackgroundColor = ShaderSetting.builder().id("ui_button_background_color")
 			.displayName("UI Button Background Color").description("Background color of buttons.")
-			.defaultValue(Shader.gradient(new Color(180, 50, 220), new Color(100, 20, 160), 90f)).build();
+			.defaultValue(Shader.solid(new Color(94, 92, 210))).build();
 
 	public static ShaderSetting buttonHoverBackgroundColor = ShaderSetting.builder()
 			.id("ui_button_hover_background_color").displayName("UI Button Hover Background Color")
@@ -183,7 +183,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 			.defaultValue(Shader.gradient(new Color(220, 100, 255), new Color(140, 50, 200), 90f)).build();
 
 	public static FloatSetting roundingRadius = FloatSetting.builder().id("hud_rounding_radius")
-			.displayName("Corner Rounding").description("The radius of the rounding on hud.").defaultValue(12f)
+			.displayName("Corner Rounding").description("The radius of the rounding on hud.").defaultValue(3f)
 			.minValue(0f).maxValue(20f).step(1f).build();
 
 	public static FloatSetting lineThickness = FloatSetting.builder().id("ui_line_thickness")
@@ -238,9 +238,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 
 	public void Initialize() {
 		System.out.println("Initializing");
-		toolsPane.addWindow(new AuthCrackerWindow());
-		toolsPane.addWindow(new PathfindingWindow());
-		toolsPane.addWindow(new MacroWindow());
+
 		
 		moduleSelector = new ModuleSelectorHud();
 		armorHud = new ArmorHud(0, 0);
@@ -260,74 +258,37 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 				moduleArrayListHud, watermarkHud, coordsHud, netherCoordsHud, fpsHud, pingHud, speedHud, inputHud);
 		hudPane.addWindow(new UIOptionsWindow());
 		hudPane.addWindow(new ToggleHudsTab(huds));
-		Map<String, Category> categories = Category.getAllCategories();
-		float xOffset = 50;
-
-		for (Category category : categories.values()) {
-			Window tab = new Window(category.getName(), xOffset, 75.0f);
-			tab.setSizeToContent(SizeToContent.Height);
-			StackPanelComponent stackPanel = new StackPanelComponent();
-			stackPanel.setSpacing(2f);
-
-			GridComponent gridComponent = new GridComponent();
-			gridComponent.setProperty(GridComponent.HorizontalSpacingProperty, 8f);
-			gridComponent.setProperty(UIElement.IsHitTestVisibleProperty, false);
-			gridComponent.addColumnDefinition(new GridDefinition(RelativeUnit.Auto));
-			gridComponent.addColumnDefinition(new GridDefinition(1, RelativeUnit.Relative)); // Fill all remaining space
-
-			ImageComponent img = new ImageComponent();
-			img.setProperty(ImageComponent.ImageProperty, category.getIcon());
-			img.setProperty(UIElement.IsHitTestVisibleProperty, false);
-			img.setProperty(UIElement.WidthProperty, 16f);
-			img.setProperty(UIElement.HeightProperty, 16f);
-			img.bindProperty(UIElement.ForegroundProperty, GuiManager.foregroundHeaderColor);
-			gridComponent.addChild(img);
-
-			StringComponent title = new StringComponent();
-			title.setProperty(StringComponent.TextProperty, category.getName());
+		// Only create panels for registered modules, in a stable order.
+		List<Category> categories = Aoba.getInstance().moduleManager.modules.stream()
+				.map(Module::getCategory).distinct().sorted(java.util.Comparator.comparing(Category::getName)).toList();
+		float x = 20f, y = 55f;
+		for (Category category : categories) {
+			Window panel = new Window("CypherV6_" + category.getName(), x, y, 180f, 50f);
+			panel.setSizeToContent(SizeToContent.Height);
+			panel.setProperty(UIElement.PaddingProperty, new net.aoba.gui.types.Thickness(8f));
+			StackPanelComponent stack = new StackPanelComponent();
+			stack.setSpacing(2f);
+			StringComponent title = new StringComponent(category.getName().toUpperCase(java.util.Locale.ROOT));
 			title.setProperty(UIElement.FontWeightProperty, FontManager.WEIGHT_BOLD);
-			title.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
-			title.setProperty(UIElement.IsHitTestVisibleProperty, false);
 			title.bindProperty(UIElement.ForegroundProperty, GuiManager.foregroundHeaderColor);
-			gridComponent.addChild(title);
-
-			stackPanel.addChild(gridComponent);
-
-			// Loop through modules and add them to the correct category
-			for (Module module : Aoba.getInstance().moduleManager.modules) {
-				if (module.getCategory().equals(category)) {
-					ModuleComponent button = new ModuleComponent();
-					button.setProperty(ModuleComponent.ModuleProperty, module);
-					stackPanel.addChild(button);
-				}
-			}
-
-			tab.setContent(stackPanel);
-			tab.setProperty(UIElement.MinWidthProperty, 200f);
-			modulesPane.addWindow(tab);
-
-			xOffset += tab.getProperty(UIElement.MinWidthProperty) + 10;
+			stack.addChild(title);
+			Aoba.getInstance().moduleManager.modules.stream()
+					.filter(module -> module.getCategory().equals(category))
+					.sorted(java.util.Comparator.comparing(Module::getName, String.CASE_INSENSITIVE_ORDER))
+					.forEach(module -> {
+						ModuleComponent row = new ModuleComponent();
+						row.setProperty(ModuleComponent.ModuleProperty, module);
+						stack.addChild(row);
+					});
+			panel.setContent(stack);
+			modulesPane.addWindow(panel);
+			x += 190f;
+			if (x + 180f > MC.getWindow().getScreenWidth()) { x = 20f; y += 300f; }
 		}
-
-		SearchWindow searchWindow = new SearchWindow();
-		searchWindow.position.setX(xOffset);
-		searchWindow.position.setY(73f);
-		modulesPane.addWindow(searchWindow);
-		modulesPane.addWindow(new SettingsWindow());
-		modulesPane.addWindow(new AntiCheatWindow());
-		modulesPane.addWindow(new FriendsWindow());
-
 		pages.add(modulesPane);
-		pages.add(toolsPane);
-		pages.add(hudPane);
-
 		clickGuiTabControl.addChild(new TabItemComponent("Modules"));
-		clickGuiTabControl.addChild(new TabItemComponent("Tools"));
-		clickGuiTabControl.addChild(new TabItemComponent("Hud"));
-		clickGuiTabControl.setOnSelectionChanged(idx -> {
-			for (int i = 0; i < pages.size(); i++)
-				pages.get(i).setVisible(i == idx);
-		});
+		clickGuiTabControl.setOnSelectionChanged(idx -> modulesPane.setVisible(idx == 0));
+
 		clickGuiTabControl.initialize();
 
 		modulesPane.initialize();
@@ -489,12 +450,6 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 			renderer.drawBox(0, 0, window.getScreenWidth(), window.getScreenHeight(),
 					Shader.solid(new Color(26, 26, 26, 100)));
 
-			// Measure and position TabComponent at top-center
-			clickGuiTabControl.measureCore(new Size(window.getScreenWidth(), window.getScreenHeight()));
-			Size tabSize = clickGuiTabControl.getPreferredSize();
-			float tabX = (window.getScreenWidth() - tabSize.width()) / 2f;
-			clickGuiTabControl.arrange(new Rectangle(tabX, 25, tabSize.width(), tabSize.height()));
-			clickGuiTabControl.draw(renderer, tickDelta);
 
 			// Draw selected page's windows
 			int selectedIdx = clickGuiTabControl.getSelectedIndex();
@@ -577,7 +532,6 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 		}
 
 		if (clickGuiOpen) {
-			clickGuiTabControl.onMouseClick(event);
 			if (!event.isCancelled()) {
 				int selectedIdx = clickGuiTabControl.getSelectedIndex();
 				if (selectedIdx >= 0 && selectedIdx < pages.size())
@@ -593,7 +547,6 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 		}
 
 		if (clickGuiOpen) {
-			clickGuiTabControl.onMouseMove(event);
 			int selectedIdx = clickGuiTabControl.getSelectedIndex();
 			if (selectedIdx >= 0 && selectedIdx < pages.size())
 				pages.get(selectedIdx).onMouseMove(event);

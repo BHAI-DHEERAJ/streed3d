@@ -33,9 +33,9 @@ public class ChestESP extends Module implements Render3DListener {
 			.minValue(0f).maxValue(5f).step(0.1f).build();
 
 	public ChestESP() {
-		super("ChestESP");
+		super("StorageESP");
 		setCategory(Category.of("Render"));
-		setDescription("Allows the player to see Chests with an ESP.");
+		setDescription("Highlights chests, trapped chests and barrels.");
 
 		addSettings(color, lineThickness);
 	}

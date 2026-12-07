@@ -66,6 +66,10 @@ public abstract class Module {
 
 		state = BooleanSetting.builder().id("state." + name.toLowerCase()).displayName(name + " State")
 				.defaultValue(false).onUpdate(s -> {
+					if (!AvailableModules.contains(this)) {
+						this.state.silentSetValue(false);
+						return;
+					}
 					if (s)
 						onEnable();
 					else
@@ -76,8 +80,10 @@ public abstract class Module {
 		addSetting(keyBind);
 		addSetting(state);
 
-		SettingManager.registerSetting(keyBind);
-		SettingManager.registerSetting(state);
+		if (AvailableModules.contains(this)) {
+			SettingManager.registerSetting(keyBind);
+			SettingManager.registerSetting(state);
+		}
 	}
 
 	/**

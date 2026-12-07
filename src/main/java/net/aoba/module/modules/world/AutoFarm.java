@@ -71,13 +71,15 @@ public class AutoFarm extends Module implements TickListener {
 
 	@Override
 	public void onTick(Pre event) {
+		if (MC.player == null || MC.level == null) return;
+		BlockPos origin = MC.player.blockPosition();
 		int rad = radius.getValue().intValue();
 		BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
 		for (int x = -rad; x < rad; x++) {
 			for (int y = -1; y <= 1; y++) {
 				for (int z = -rad; z < rad; z++) {
-					mutableBlockPos.set(x, y, z);
+					mutableBlockPos.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
 					Block block = MC.level.getBlockState(mutableBlockPos).getBlock();
 					BlockState blockState = MC.level.getBlockState(mutableBlockPos);
 

@@ -25,6 +25,9 @@ import net.aoba.event.listeners.KeyUpListener;
 import net.aoba.gui.GuiManager;
 import net.aoba.module.AntiCheat;
 import net.aoba.module.Module;
+import net.aoba.module.AvailableModules;
+import net.aoba.module.modules.render.FarmESP;
+import net.aoba.module.modules.render.Fov;
 import net.aoba.module.modules.combat.Aimbot;
 import net.aoba.module.modules.combat.AntiInvis;
 import net.aoba.module.modules.combat.AntiKnockback;
@@ -125,6 +128,8 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 	public BowAimbot bowaimbot = new BowAimbot();
 	public Breadcrumbs breadcrumbs = new Breadcrumbs();
 	public ChestESP chestesp = new ChestESP();
+	public FarmESP farmEsp = new FarmESP();
+	public Fov fov = new Fov();
 	public Criticals criticals = new Criticals();
 	public ClickTP clickTP = new ClickTP();
 	public DiscordRPCModule discordRPC = new DiscordRPCModule();
@@ -204,12 +209,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 				addModule(module);
 			}
 
-			// Gets each Addon and adds their modules to the client.
-			addons.stream().filter(Objects::nonNull).forEach(addon -> {
-				addon.modules().forEach(module -> {
-					addModule(module);
-				});
-			});
+
 		} catch (Exception e) {
 			LogUtils.getLogger().error("Error initializing Aoba modules: " + e.getMessage());
 		}
@@ -226,7 +226,8 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 	}
 
 	public void addModule(Module module) {
-		modules.add(module);
+		if (AvailableModules.contains(module))
+			modules.add(module);
 	}
 
 	public void disableAll() {

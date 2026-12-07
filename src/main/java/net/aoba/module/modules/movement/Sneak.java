@@ -18,9 +18,9 @@ import net.minecraft.client.player.LocalPlayer;
 
 public class Sneak extends Module implements TickListener {
 	public Sneak() {
-		super("Sneak");
+		super("AutoSneak");
 		setCategory(Category.of("Movement"));
-		setDescription("Makes the player appear like they're sneaking.");
+		setDescription("Automatically holds the sneak key.");
 	}
 
 	@Override

@@ -71,21 +71,14 @@ public class CommandManager {
 			if (Command.class.isAssignableFrom(field.getType())) {
 				try {
 					Command cmd = (Command) field.get(this);
-					commands.put(cmd.getName(), cmd);
+					if (java.util.Set.of("autoeat", "chestesp", "clickgui", "entityesp", "freecam", "fullbright", "help", "itemesp", "tracer", "xray", "history").contains(cmd.getName().toLowerCase(java.util.Locale.ROOT)))
+						commands.put(cmd.getName(), cmd);
 				} catch (IllegalAccessException e) {
 					LogUtils.getLogger().error("Error initializing Aoba commands: " + e.getMessage());
 				}
 			}
 		}
 
-		addons.forEach(addon -> addon.commands().forEach(command -> {
-			if (!commands.containsKey(command.getName())) {
-				commands.put(command.getName(), command);
-			} else {
-				LogUtils.getLogger().warn("Warning: Duplicate command name \"" + command.getName()
-						+ "\" from addon. This command will not be registered.");
-			}
-		}));
 	}
 
 	/** Gets the command object from a syntax. */

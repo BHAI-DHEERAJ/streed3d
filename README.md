@@ -8,11 +8,10 @@ Use JDK 25 and run `./gradlew build` (or `gradlew.bat build` on Windows). The bu
 
 The imported upstream build targets Minecraft 26.3 and Fabric; its dependency versions and availability are inherited from upstream. The internal `aoba` mod ID, package names and configuration filenames remain unchanged for compatibility.
 
-## Changes
+## Modules and ClickGUI
 
-- CypherV6 display name, watermark, chat prefix and artifact name.
-- AutoJump movement module; AutoWalk's automatic jump setting now works.
-- ClickGUI search starts on screen and uses case-insensitive, trimmed searches. Right-click a module name to open its settings; left-click toggles it.
-- Existing upstream modules, including combat and movement modules, remain available. Use only where permitted by the server's rules.
+Open the ClickGUI with **Right Shift**. Category panels can be dragged; left-click a module to toggle it and right-click its name or use the gear to open its settings and keybind. The client exposes Triggerbot, StorageESP (chests and barrels), FarmESP (nearby planted crops), Freecam, AutoFarm, ItemESP, Nametags, XRay, AutoEat, AutoSneak, NoRender, FOV, Zoom, Fullbright, EntityESP and Tracer. FOV and Zoom work together and restore the original FOV when disabled.
+
+The remaining upstream module classes and internal fields are retained for compatibility with existing mixins but are not registered or available for activation. Third-party addon modules are not loaded into the module list. Use modules only where permitted by the server's rules.
 
 See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for the scope and limitations of the preliminary security review. Do not treat this source import or its build as a security certification.

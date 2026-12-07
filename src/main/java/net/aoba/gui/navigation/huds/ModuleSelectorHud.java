@@ -46,7 +46,8 @@ public class ModuleSelectorHud extends HudWindow {
 	public ModuleSelectorHud() {
 		super("ModuleSelectorHud", 0, 0);
 
-		categories.addAll(Category.getAllCategories().values());
+		AOBA.moduleManager.modules.stream().map(Module::getCategory).distinct()
+                .sorted(java.util.Comparator.comparing(Category::getName)).forEach(categories::add);
 
 		float newHeight = categories.size() * ROW_HEIGHT;
 		setProperty(UIElement.MinHeightProperty, newHeight);
