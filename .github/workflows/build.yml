@@ -39,7 +39,7 @@ jobs:
           if [ "$status" -ne 0 ]; then
             while IFS= read -r line; do
               echo "::error::$line"
-            done < <(grep -E 'error:|FAILURE:|What went wrong:|^> ' build-output.log | head -30)
+            done < <(grep -E 'error:|FAILURE:|What went wrong:| FAILED|Exception|Caused by:' build-output.log | head -30)
           fi
           exit "$status"
       - name: capture build artifacts
