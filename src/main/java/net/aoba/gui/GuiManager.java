@@ -484,6 +484,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
         if (state) {
             for (CategoryPanel panel : categoryPanels)
                 panel.clampToScreen(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
+            for (CategoryPanel panel : categoryPanels) panel.restoreSettingsWindows();
             modulesPane.clampWindows(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
         }
 		setTooltip(null);

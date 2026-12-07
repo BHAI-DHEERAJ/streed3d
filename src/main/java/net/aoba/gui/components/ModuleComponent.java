@@ -45,6 +45,7 @@ public class ModuleComponent extends Component {
     private static final Shader DIM = Shader.solid(new Color(195, 195, 195));
     private static final Shader HOVER = Shader.solid(new Color(255, 255, 255, 18));
     private RectangleSetting savedSettingsPosition;
+    private BooleanSetting savedSettingsOpen;
 	private static final Map<Module, CloseableWindow> openSettingsWindows = new HashMap<>();
 
 	private final StringComponent nameComponent;
@@ -83,6 +84,9 @@ public class ModuleComponent extends Component {
                         .displayName(newValue.getName() + " Settings Position")
                         .defaultValue(new Rectangle(-1, -1, 270, 320)).build();
                 SettingManager.registerGlobalSetting(savedSettingsPosition);
+                savedSettingsOpen = BooleanSetting.builder().id("classic_settings_" + newValue.getName().toLowerCase(java.util.Locale.ROOT) + "_open")
+                        .displayName(newValue.getName() + " Settings Open").defaultValue(false).build();
+                SettingManager.registerGlobalSetting(savedSettingsOpen);
             }
         }
 	}
@@ -165,6 +169,13 @@ public class ModuleComponent extends Component {
 		if (e.button == MouseButton.LEFT && e.action == MouseAction.DOWN)
 			openSettings(e);
 	}
+
+    /** Restore windows that were open at shutdown after global settings load. */
+    public void restoreSettingsWindow() {
+        Module module = getProperty(ModuleProperty);
+        if (module != null && savedSettingsOpen != null && savedSettingsOpen.getValue() && !openSettingsWindows.containsKey(module))
+            openSettings(new MouseClickEvent(0, 0, MouseButton.LEFT, MouseAction.DOWN, 0));
+    }
 
 	private void openSettings(MouseClickEvent e) {
 		{
@@ -294,8 +305,10 @@ public class ModuleComponent extends Component {
             settingsTab.setSizeToContent(SizeToContent.None);
             settingsTab.setOnClose(() -> {
                 savedSettingsPosition.removeOnUpdate(positionListener);
+                savedSettingsOpen.setValue(false);
                 openSettingsWindows.remove(module);
             });
+            savedSettingsOpen.setValue(true);
 			openSettingsWindows.put(module, settingsTab);
 			Aoba.getInstance().guiManager.addWindow(settingsTab, "Modules");
 			settingsTab.initialize();

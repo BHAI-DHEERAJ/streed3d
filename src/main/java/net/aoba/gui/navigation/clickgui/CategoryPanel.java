@@ -62,6 +62,7 @@ public final class CategoryPanel extends Window {
         scroll.setProperty(ScrollComponent.ScrollOffsetProperty, 0f);
         invalidateMeasure();
     }
+    public void restoreSettingsWindows() { rows.values().forEach(ModuleComponent::restoreSettingsWindow); }
     public void clampToScreen(int width, int height) {
         var b = ClassicLayout.clamp(position.getX(), position.getY(), position.getWidth(), position.getHeight(), width, height);
         position.setX(b.x()); position.setY(b.y());
