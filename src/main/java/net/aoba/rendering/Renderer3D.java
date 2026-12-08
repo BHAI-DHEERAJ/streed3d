@@ -163,19 +163,28 @@ public class Renderer3D extends AbstractRenderer {
 		tri(currentBuilder, matrix4f, x0, y0, z0, 0, 0, x0, y0, z1, 1, 0, x0, y1, z1, 1, 1);
 		tri(currentBuilder, matrix4f, x0, y0, z0, 0, 0, x0, y1, z1, 1, 1, x0, y1, z0, 0, 1);
 
-		edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.minZ, box.maxX, box.minY, box.minZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.minZ, box.maxX, box.minY, box.maxZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.maxZ, box.minX, box.minY, box.maxZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.maxZ, box.minX, box.minY, box.minZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.minZ, box.minX, box.maxY, box.minZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.minZ, box.maxX, box.maxY, box.minZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.maxZ, box.maxX, box.maxY, box.maxZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.maxZ, box.minX, box.maxY, box.maxZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.minX, box.maxY, box.minZ, box.maxX, box.maxY, box.minZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.maxX, box.maxY, box.minZ, box.maxX, box.maxY, box.maxZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.maxX, box.maxY, box.maxZ, box.minX, box.maxY, box.maxZ, lineThickness);
-		edge(currentBuilder, matrix4f, camera, box.minX, box.maxY, box.maxZ, box.minX, box.maxY, box.minZ, lineThickness);
+        drawBoxOutline(box, shader, lineThickness);
+
 	}
+
+    /** Draw only the box edges, independently from the filled faces. */
+    public void drawBoxOutline(AABB box, Shader shader, float lineThickness) {
+        if (lineThickness <= 0f) return;
+        ensureBatch(shader);
+        Matrix4f matrix4f = matrixStack.last().pose();
+        edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.minZ, box.maxX, box.minY, box.minZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.minZ, box.maxX, box.minY, box.maxZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.maxZ, box.minX, box.minY, box.maxZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.maxZ, box.minX, box.minY, box.minZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.minZ, box.minX, box.maxY, box.minZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.minZ, box.maxX, box.maxY, box.minZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.maxX, box.minY, box.maxZ, box.maxX, box.maxY, box.maxZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.minX, box.minY, box.maxZ, box.minX, box.maxY, box.maxZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.minX, box.maxY, box.minZ, box.maxX, box.maxY, box.minZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.maxX, box.maxY, box.minZ, box.maxX, box.maxY, box.maxZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.maxX, box.maxY, box.maxZ, box.minX, box.maxY, box.maxZ, lineThickness);
+        edge(currentBuilder, matrix4f, camera, box.minX, box.maxY, box.maxZ, box.minX, box.maxY, box.minZ, lineThickness);
+    }
 
 	public void drawLine(Vec3 pos1, Vec3 pos2, Shader shader) {
 		drawLine(pos1.x, pos1.y, pos1.z, pos2.x, pos2.y, pos2.z, shader);

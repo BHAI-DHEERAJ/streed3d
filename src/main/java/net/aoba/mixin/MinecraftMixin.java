@@ -147,7 +147,7 @@ public abstract class MinecraftMixin {
 	private boolean aoba$autoMine(boolean attacking) {
 		AobaClient client = Aoba.getInstance();
 		return client != null && client.moduleManager != null
-				? client.moduleManager.autoMine.continueAttack(attacking) : attacking;
+				? client.moduleManager.autoMine.continueAttack(attacking || client.moduleManager.copyME.replayMining()) : attacking;
 	}
 
 	@Inject(at = { @At(value = "HEAD") }, method = { "close()V" })

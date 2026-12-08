@@ -268,9 +268,11 @@ public class ModuleComponent extends Component {
 					shaderExpander.setContent(shaderControl);
 					c = shaderExpander;
 				} else if (setting instanceof ColorSetting) {
-					ColorPickerComponent colorPicker = new ColorPickerComponent();
-					colorPicker.bindProperty(ColorPickerComponent.ColorProperty, setting, BindingMode.TwoWay);
-					c = colorPicker;
+                    ExpanderComponent colorExpander = new ExpanderComponent(setting.displayName);
+                    ColorPickerComponent colorPicker = new ColorPickerComponent();
+                    colorPicker.bindProperty(ColorPickerComponent.ColorProperty, setting, BindingMode.TwoWay);
+                    colorExpander.setContent(colorPicker);
+                    c = colorExpander;
 				} else if (setting instanceof BlocksSetting) {
 					ExpanderComponent blocksExpander = new ExpanderComponent(setting.displayName);
 					blocksExpander.setContent(new BlocksComponent((BlocksSetting) setting));

@@ -40,6 +40,9 @@ public interface IMinecraft {
     @Accessor("rightClickDelay")
     void setItemUseCooldown(int value);
 
+    @Invoker("startAttack")
+    boolean startAttack();
+
     @Invoker("startUseItem")
     void useItem();
 
