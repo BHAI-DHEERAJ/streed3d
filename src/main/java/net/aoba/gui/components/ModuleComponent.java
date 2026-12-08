@@ -41,9 +41,10 @@ import net.aoba.utils.types.MouseButton;
 
 public class ModuleComponent extends Component {
 	private static final Shader DEFAULT_SHADER = Shader.solid(Colors.Transparent);
-    private static final Shader ORANGE = Shader.solid(new Color(255, 106, 0));
-    private static final Shader DIM = Shader.solid(new Color(195, 195, 195));
-    private static final Shader HOVER = Shader.solid(new Color(255, 255, 255, 18));
+    private static final Shader ORANGE = Shader.solid(new Color(210, 210, 210));
+    private static final Shader DIM = Shader.solid(new Color(210, 210, 210));
+    private static final Shader HOVER = Shader.solid(new Color(255, 255, 255, 25));
+    private static final Shader ACTIVE = Shader.solid(new Color(170, 170, 170, 160));
     private RectangleSetting savedSettingsPosition;
     private BooleanSetting savedSettingsOpen;
 	private static final Map<Module, CloseableWindow> openSettingsWindows = new HashMap<>();
@@ -101,7 +102,7 @@ public class ModuleComponent extends Component {
 		setProperty(UIElement.BorderThicknessProperty, 0f);
 		
 		toggleRectangleComponent = new RectangleComponent();
-		toggleRectangleComponent.setProperty(UIElement.PaddingProperty, new Thickness(4f, 2f));
+		toggleRectangleComponent.setProperty(UIElement.PaddingProperty, new Thickness(3f, 1f));
 		toggleRectangleComponent.unbindProperty(UIElement.CornerRadiusProperty);
         toggleRectangleComponent.setProperty(UIElement.CornerRadiusProperty, 0f);
 		GridComponent grid = new GridComponent();
@@ -110,7 +111,7 @@ public class ModuleComponent extends Component {
 		grid.setProperty(UIElement.MarginProperty, null);
 		
 		nameComponent = new StringComponent();
-        nameComponent.setProperty(StringComponent.FontSizeProperty, 10f);
+        nameComponent.setProperty(StringComponent.FontSizeProperty, 9f);
 		nameComponent.setProperty(UIElement.VerticalAlignmentProperty, VerticalAlignment.Center);
 		nameComponent.setProperty(UIElement.IsHitTestVisibleProperty, true);
 		nameComponent.setOnClicked(this::onModuleTextClicked);
@@ -320,7 +321,7 @@ public class ModuleComponent extends Component {
         Module module = getProperty(ModuleComponent.ModuleProperty);
         nameComponent.setProperty(ForegroundProperty, module != null && module.state.getValue() ? ORANGE : DIM);
         toggleRectangleComponent.unbindProperty(UIElement.BackgroundProperty);
-        toggleRectangleComponent.setProperty(UIElement.BackgroundProperty, DEFAULT_SHADER);
+        toggleRectangleComponent.setProperty(UIElement.BackgroundProperty, module != null && module.state.getValue() ? ACTIVE : DEFAULT_SHADER);
     }
     @Override public void draw(net.aoba.rendering.Renderer2D renderer, float partialTicks) {
         if (!getProperty(UIElement.IsVisibleProperty)) return;

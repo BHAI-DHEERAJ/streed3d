@@ -9,7 +9,8 @@ class ClassicLayoutTest {
         var render = ClassicLayout.category(1, 1280, 720);
         var world = ClassicLayout.category(4, 1280, 720);
         assertThat(render.x()).isGreaterThan(movement.x() + movement.width());
-        assertThat(world.y()).isGreaterThan(movement.y());
+        assertThat(world.y()).isEqualTo(movement.y());
+        assertThat(world.x()).isGreaterThan(render.x());
         assertThat(world.y() + world.height()).isLessThanOrEqualTo(720);
     }
     @Test void clampsOffscreenWindowsAfterResolutionChange() {

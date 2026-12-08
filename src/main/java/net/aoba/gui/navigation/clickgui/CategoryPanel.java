@@ -23,28 +23,31 @@ import net.aoba.utils.types.MouseButton;
 
 /** Independent, draggable category panel backed by actual registered modules. */
 public final class CategoryPanel extends Window {
-    private static final Shader BACK = Shader.solid(new Color(18, 18, 20, 225));
-    private static final Shader BORDER = Shader.solid(new Color(70, 70, 70, 220));
-    private static final Shader HEADER = Shader.solid(new Color(27, 27, 29, 240));
-    private static final Shader ORANGE = Shader.solid(new Color(255, 106, 0));
+    private static final Shader BACK = Shader.solid(new Color(25, 25, 25, 245));
+    private static final Shader BORDER = Shader.solid(new Color(70, 70, 70, 210));
+    private static final Shader HEADER = Shader.solid(new Color(11, 11, 11, 250));
+    private static final Shader TITLE = Shader.solid(new Color(225, 225, 225));
+    private static final Shader ICON = Shader.solid(new Color(220, 220, 220));
+    private final String title;
     private final Map<Module, ModuleComponent> rows = new LinkedHashMap<>();
     private final ScrollComponent scroll = new ScrollComponent();
 
     public CategoryPanel(String title, List<Module> modules, ClassicLayout.Bounds bounds) {
-        super("classic_category_" + title, bounds.x(), bounds.y(), bounds.width(), bounds.height());
+        super("column_category_" + title, bounds.x(), bounds.y(), bounds.width(), bounds.height());
+        this.title = title;
         resizeMode = ResizeMode.None;
-        setProperty(UIElement.MinWidthProperty, 100f); setProperty(UIElement.MinHeightProperty, 60f);
-        setProperty(UIElement.PaddingProperty, new Thickness(4f));
+        setProperty(UIElement.MinWidthProperty, 72f); setProperty(UIElement.MinHeightProperty, 60f);
+        setProperty(UIElement.PaddingProperty, new Thickness(3f));
         unbindProperty(UIElement.BackgroundProperty); unbindProperty(UIElement.BorderProperty);
         unbindProperty(UIElement.CornerRadiusProperty); unbindProperty(UIElement.BorderThicknessProperty);
         setProperty(UIElement.BackgroundProperty, BACK); setProperty(UIElement.BorderProperty, BORDER);
         setProperty(UIElement.CornerRadiusProperty, 0f); setProperty(UIElement.BorderThicknessProperty, 1f);
 
-        StackPanelComponent root = new StackPanelComponent(); root.setSpacing(3f); root.setLastChildFill(true);
-        StringComponent header = new StringComponent("◆  " + title.toUpperCase(java.util.Locale.ROOT));
-        header.setProperty(StringComponent.FontSizeProperty, 11f);
-        header.setProperty(UIElement.ForegroundProperty, ORANGE);
-        header.setProperty(UIElement.HeightProperty, 20f);
+        StackPanelComponent root = new StackPanelComponent(); root.setSpacing(0f); root.setLastChildFill(true);
+        StringComponent header = new StringComponent("    " + title);
+        header.setProperty(StringComponent.FontSizeProperty, 9f);
+        header.setProperty(UIElement.ForegroundProperty, TITLE);
+        header.setProperty(UIElement.HeightProperty, 19f);
         header.setProperty(UIElement.IsHitTestVisibleProperty, false);
         root.addChild(header);
         StackPanelComponent list = new StackPanelComponent(); list.setSpacing(0f);
@@ -53,6 +56,8 @@ public final class CategoryPanel extends Window {
             ModuleComponent row = new ModuleComponent(); row.setProperty(ModuleComponent.ModuleProperty, module);
             rows.put(module, row); list.addChild(row);
         });
+        float naturalHeight = 25f + rows.size() * 19f;
+        position.setHeight(Math.min(bounds.height(), Math.max(60f, naturalHeight)));
         scroll.setContent(list); root.addChild(scroll); setContent(root);
     }
     public void filter(String query) {
@@ -71,13 +76,19 @@ public final class CategoryPanel extends Window {
         if (!getProperty(UIElement.IsVisibleProperty)) return;
         var b = getActualSize();
         super.draw(renderer, partialTicks);
-        renderer.drawBox(b.x() + 1, b.y() + 24, b.width() - 2, 1, ORANGE);
+        // A small monochrome icon in the title strip, matching the reference palette.
+        float ix = b.x() + 7, iy = b.y() + 6;
+        renderer.drawBoxOutline(ix, iy, 9, 9, 1f, ICON);
+        if (title.equals("Combat") || title.equals("Movement"))
+            renderer.drawLine(ix + 2, iy + 7, ix + 7, iy + 2, 1f, ICON);
+        else if (title.equals("Render")) renderer.drawLine(ix + 4, iy + 1, ix + 4, iy + 8, ICON);
+        else renderer.drawBox(ix + 3, iy + 3, 3, 3, ICON);
     }
     @Override public void onMouseClick(MouseClickEvent event) {
         if (!getProperty(UIElement.IsVisibleProperty)) return;
         var b = getActualSize();
         if (event.action == MouseAction.DOWN && b.intersects((float)event.mouseX, (float)event.mouseY)
-                && event.mouseY > b.y() + 25) {
+                && event.mouseY > b.y() + 22) {
             if (getContent() != null) getContent().onMouseClick(event);
             if (!event.isCancelled()) { parentPage.moveToFront(this); event.cancel(); }
             return;

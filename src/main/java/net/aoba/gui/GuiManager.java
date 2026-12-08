@@ -262,7 +262,7 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 				moduleArrayListHud, watermarkHud, coordsHud, netherCoordsHud, fpsHud, pingHud, speedHud, inputHud);
 		hudPane.addWindow(new UIOptionsWindow());
 		hudPane.addWindow(new ToggleHudsTab(huds));
-        String[] categories = { "Movement", "Render", "Combat", "Misc", "World" };
+        String[] categories = { "Combat", "Misc", "Render", "Movement", "World" };
         for (int i = 0; i < categories.length; i++) {
             CategoryPanel panel = new CategoryPanel(categories[i], Aoba.getInstance().moduleManager.modules,
                     ClassicLayout.category(i, MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight()));

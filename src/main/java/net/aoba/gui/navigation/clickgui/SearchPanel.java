@@ -22,7 +22,7 @@ public final class SearchPanel extends Window {
     private final AntiCheatWindow antiCheat = new AntiCheatWindow();
     private boolean antiCheatOpen;
     public SearchPanel(List<CategoryPanel> panels) {
-        super("classic_search", 10, 10, 220, 72);
+        super("column_search", 10, Math.max(8, MC.getWindow().getScreenHeight() - 80), 190, 72);
         resizeMode = ResizeMode.None;
         setProperty(UIElement.MinWidthProperty, 100f); setProperty(UIElement.MinHeightProperty, 45f);
         setProperty(UIElement.PaddingProperty, new Thickness(4f));
@@ -34,7 +34,7 @@ public final class SearchPanel extends Window {
         StackPanelComponent stack = new StackPanelComponent(); stack.setSpacing(1f);
         StringComponent title = new StringComponent("CYPHER  /  SEARCH");
         title.setProperty(StringComponent.FontSizeProperty, 10f);
-        title.setProperty(UIElement.ForegroundProperty, Shader.solid(new Color(255, 106, 0)));
+        title.setProperty(UIElement.ForegroundProperty, Shader.solid(new Color(215, 215, 215)));
         title.setProperty(UIElement.IsHitTestVisibleProperty, false); stack.addChild(title);
         TextBoxComponent search = new TextBoxComponent();
         search.setProperty(TextBoxComponent.PlaceholderText, "Search modules...");
@@ -45,7 +45,7 @@ public final class SearchPanel extends Window {
         button.unbindProperty(UIElement.CornerRadiusProperty); button.setProperty(UIElement.CornerRadiusProperty, 0f);
         StringComponent label = new StringComponent("ANTI-CHEAT SETTINGS  >");
         label.setProperty(StringComponent.FontSizeProperty, 9f);
-        label.setProperty(UIElement.ForegroundProperty, Shader.solid(new Color(255, 106, 0)));
+        label.setProperty(UIElement.ForegroundProperty, Shader.solid(new Color(215, 215, 215)));
         label.setProperty(UIElement.IsHitTestVisibleProperty, false);
         button.setContent(label);
         antiCheat.setOnClose(() -> antiCheatOpen = false);
