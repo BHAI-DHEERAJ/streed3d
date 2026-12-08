@@ -36,6 +36,9 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(EntityRenderer.class)
@@ -44,6 +47,21 @@ public abstract class EntityRendererMixin<T extends Entity> {
 	public Font getFont() {
 		return null;
 	}
+
+    // Vanilla may leave nameTag null before submitNameDisplay is called. Populate the
+    // render state rather than merely scaling a tag that was never submitted.
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V", at = @At("TAIL"))
+    private void aoba$ensureNameTag(T entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
+        Nametags tags = Aoba.getInstance().moduleManager.nametags;
+        if (tags == null || !tags.state.getValue() || !tags.getAlwaysVisible()
+                || !(entity instanceof Player) || entity == Minecraft.getInstance().player
+                || entity.isInvisible() || state.distanceToCameraSq >= 4096.0) return;
+        Vec3 attachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
+        if (attachment != null) {
+            state.nameTag = entity.getDisplayName();
+            state.nameTagAttachment = attachment;
+        }
+    }
 
 	@Inject(method = "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V", at = @At("HEAD"))
 	private void aoba$customNameTagStart(EntityRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,

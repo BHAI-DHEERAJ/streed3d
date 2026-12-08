@@ -36,7 +36,6 @@ public class CommandManager {
 	// Commands
 	public final CmdAimbot aimbot = new CmdAimbot();
 	public final CmdAutoEat autoeat = new CmdAutoEat();
-	public final CmdChestESP chestesp = new CmdChestESP();
 	public final CmdClickgui clickgui = new CmdClickgui();
 	public final CmdEntityESP entityesp = new CmdEntityESP();
 	public final CmdFastBreak fastbreak = new CmdFastBreak();
@@ -71,7 +70,7 @@ public class CommandManager {
 			if (Command.class.isAssignableFrom(field.getType())) {
 				try {
 					Command cmd = (Command) field.get(this);
-					if (java.util.Set.of("autoeat", "chestesp", "clickgui", "entityesp", "freecam", "fullbright", "help", "itemesp", "tracer", "xray", "history").contains(cmd.getName().toLowerCase(java.util.Locale.ROOT)))
+					if (java.util.Set.of("autoeat", "clickgui", "entityesp", "freecam", "fullbright", "help", "itemesp", "tracer", "xray", "history").contains(cmd.getName().toLowerCase(java.util.Locale.ROOT)))
 						commands.put(cmd.getName(), cmd);
 				} catch (IllegalAccessException e) {
 					LogUtils.getLogger().error("Error initializing Aoba commands: " + e.getMessage());

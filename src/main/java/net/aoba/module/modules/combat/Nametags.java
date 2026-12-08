@@ -16,28 +16,28 @@ import net.aoba.settings.types.FloatSetting;
 public class Nametags extends Module {
 
     private final FloatSetting scale = FloatSetting.builder()
-    		.id("nametags_scale")
-    		.displayName("Scale")
-    		.description("Scale of the NameTags")
-    		.defaultValue(1.25f)
-    		.minValue(0f)
-    		.maxValue(5f)
-    		.step(0.25f)
-    		.build();
+		.id("nametags_scale")
+		.displayName("Scale")
+		.description("Scale of the NameTags")
+		.defaultValue(1.25f)
+		.minValue(0.25f)
+		.maxValue(5f)
+		.step(0.25f)
+		.build();
 
     private final BooleanSetting onlyPlayers = BooleanSetting.builder()
-    		.id("nametags_onlyPlayers")
-    		.displayName("Only Players")
-    		.description("Whether Nametags are only enlarged for players.")
-    		.defaultValue(false)
-    		.build();
+		.id("nametags_onlyPlayers")
+		.displayName("Only Players")
+		.description("Whether Nametags are only enlarged for players.")
+		.defaultValue(false)
+		.build();
 
     private final BooleanSetting alwaysVisible = BooleanSetting.builder()
-    		.id("nametags_alwaysVisible")
-    		.displayName("Always Visible")
-    		.description("Whether Nametags will always be displayed.")
-    		.defaultValue(false)
-    		.build();
+		.id("nametags_alwaysVisible")
+		.displayName("Always Visible")
+		.description("Show nearby visible player names even when vanilla hides them. Does not reveal invisible players.")
+		.defaultValue(true)
+		.build();
 
     public Nametags() {
     	super("Nametags");
@@ -66,7 +66,7 @@ public class Nametags extends Module {
     }
 
     public double getNametagScale() {
-        return scale.getValue();
+        return Math.max(0.25, scale.getValue());
     }
 
     public boolean getPlayersOnly() {
