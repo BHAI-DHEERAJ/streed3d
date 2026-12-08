@@ -317,6 +317,10 @@ public class ModuleComponent extends Component {
 		}
 	}
 	
+    public void setLabelFontSize(float size) {
+        nameComponent.setProperty(StringComponent.FontSizeProperty, size);
+    }
+
 	private void updateStyling() {
         Module module = getProperty(ModuleComponent.ModuleProperty);
         nameComponent.setProperty(ForegroundProperty, module != null && module.state.getValue() ? ORANGE : DIM);
