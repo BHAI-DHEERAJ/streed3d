@@ -14,6 +14,8 @@ import net.aoba.module.Module;
 import net.aoba.settings.types.BooleanSetting;
 import net.aoba.settings.types.EnumSetting;
 import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.world.phys.Vec3;
 
 /** Tick-resolution local input recording. It does not teleport or bypass server checks. */
@@ -51,7 +53,20 @@ public final class CopyME extends Module implements TickListener, Render2DListen
     @Override public void onTick(TickEvent.Post event) { }
     private void release() {
         replayAttack = lastAttack = lastUse = false;
-        if (syntheticMovement) { syntheticMovement = false; KeyMapping.setAll(); }
+        if (syntheticMovement) {
+            syntheticMovement = false;
+            var o = MC.options;
+            for (KeyMapping key : new KeyMapping[] { o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint }) {
+                var bound = InputConstants.getKey(key.saveString());
+                boolean active = MC.isWindowActive() && MC.gui.screen() == null && !Aoba.getInstance().guiManager.isClickGuiOpen();
+                boolean down = false;
+                if (active && bound.getType() == InputConstants.Type.KEYSYM && bound.getValue() >= 0)
+                    down = InputConstants.isKeyDown(MC.getWindow(), bound.getValue());
+                else if (active && bound.getType() == InputConstants.Type.MOUSE && bound.getValue() >= 0)
+                    down = GLFW.glfwGetMouseButton(MC.getWindow().handle(), bound.getValue()) == GLFW.GLFW_PRESS;
+                key.setDown(down);
+            }
+        }
     }
     private void stop(String why) { release(); current = Mode.Idle; mode.setValue(Mode.Idle); status = why; }
     public boolean replayMining() { return state.getValue() && current == Mode.Play && replayAttack; }
