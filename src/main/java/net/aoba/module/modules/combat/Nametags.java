@@ -17,8 +17,8 @@ public class Nametags extends Module {
 
     private final FloatSetting scale = FloatSetting.builder()
 		.id("nametags_scale")
-		.displayName("Scale")
-		.description("Scale of the NameTags")
+		.displayName("Size")
+		.description("Nametag size multiplier: 1.0 is normal size.")
 		.defaultValue(1.25f)
 		.minValue(0.25f)
 		.maxValue(5f)
