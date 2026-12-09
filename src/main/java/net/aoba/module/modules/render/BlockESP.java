@@ -124,21 +124,34 @@ public final class BlockESP extends Module implements TickListener, Render3DList
         }
         }
         Vec3 eye = MC.player.getEyePosition();
+        // Renderer3D starts a batch whenever the shader changes. Group by type and
+        // draw all fills then outlines to avoid thousands of tiny GPU batches.
+        List<List<AABB>> groups = new ArrayList<>(TYPES.length);
+        for (int i = 0; i < TYPES.length; i++) groups.add(new ArrayList<>());
+        int count = 0;
         for (Marker marker : displayed) {
             BlockPos p = marker.pos();
             if (!MC.level.hasChunkAt(p) || eye.distanceToSqr(Vec3.atCenterOf(p)) > (radius.getValue()+3)*(radius.getValue()+3)) continue;
             int type = kind(BuiltInRegistries.BLOCK.getKey(MC.level.getBlockState(p).getBlock()).getPath(), false);
-            if (type >= 0) draw(event, new AABB(p), type, eye, fills, outlines);
+            if (type >= 0) { groups.get(type).add(new AABB(p)); count++; }
         }
         for (Entity entity : Aoba.getInstance().entityManager.getEntities()) {
+            if (count >= MAX_MARKERS) break;
             if (entity.isRemoved() || entity.position().distanceToSqr(eye) > radius.getValueSqr()) continue;
             int type = kind(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath(), true);
-            if (type >= 0) draw(event, entity.getBoundingBox(), type, eye, fills, outlines);
+            if (type >= 0) { groups.get(type).add(entity.getBoundingBox()); count++; }
         }
-    }
-    private void draw(Render3DEvent event, AABB box, int type, Vec3 eye, Shader[] fills, Shader[] outlines) {
-        if (fill.getValue() > 0) event.getRenderer().drawBox(box, fills[type], 0);
-        if (stroke.getValue() > 0) event.getRenderer().drawBoxOutline(box, outlines[type], thickness.getValue());
-        if (tracers.getValue() && stroke.getValue() > 0) event.getRenderer().drawLine(eye, box.getCenter(), outlines[type], thickness.getValue());
+        for (int type = 0; type < TYPES.length; type++) {
+            List<AABB> boxes = groups.get(type);
+            if (boxes.isEmpty()) continue;
+            if (fill.getValue() > 0)
+                for (AABB box : boxes) event.getRenderer().drawBox(box, fills[type], 0);
+            if (stroke.getValue() > 0) {
+                for (AABB box : boxes) {
+                    event.getRenderer().drawBoxOutline(box, outlines[type], thickness.getValue());
+                    if (tracers.getValue()) event.getRenderer().drawLine(eye, box.getCenter(), outlines[type], thickness.getValue());
+                }
+            }
+        }
     }
 }

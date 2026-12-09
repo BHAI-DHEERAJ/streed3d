@@ -116,6 +116,9 @@ public class PanelComponent extends UIElement {
 			iter.next().dispose();
 		}
 		clearChildren();
+        // Panels can themselves have setting bindings; disposing only their
+        // children leaves those listeners retaining the closed UI tree.
+        super.dispose();
 	}
 
 	@Override

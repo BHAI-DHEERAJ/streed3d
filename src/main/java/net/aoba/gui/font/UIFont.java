@@ -10,6 +10,8 @@ package net.aoba.gui.font;
 
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.Minecraft;
+import net.aoba.Aoba;
 
 public class UIFont {
 	private final String name;
@@ -40,21 +42,21 @@ public class UIFont {
 		if (existing != null)
 			return existing;
 
-		if (fontBytes == null)
-			return getRenderer(FontManager.DEFAULT_FONT_SIZE, FontManager.WEIGHT_NORMAL);
+        if (fontBytes == null)
+            return Minecraft.getInstance().font;
 
 		Font baked = bakedFonts.computeIfAbsent(key, _ -> {
 			float embolden = FontManager.getEmboldenForWeight(snappedWeight);
 			try {
 				String fontId = name + "_w" + snappedWeight + "_s" + Math.round(atlasSize);
-				Font font = FontManager.loadFontFromBytes(fontBytes, fontId, embolden, atlasSize);
+				Font font = Aoba.getInstance().fontManager.loadFontFromBytes(fontBytes, fontId, embolden, atlasSize);
 				return font;
 			} catch (Exception e) {
 				return null;
 			}
 		});
 
-		return baked != null ? baked : getRenderer(FontManager.DEFAULT_FONT_SIZE, FontManager.WEIGHT_NORMAL);
+		return baked != null ? baked : Minecraft.getInstance().font;
 	}
 
 	private static long makeKey(float atlasSize, int weight) {

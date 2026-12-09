@@ -193,6 +193,7 @@ public class AobaClient {
 		}
 
 		try {
+            if (fontManager != null) fontManager.close();
 			if (render2D != null) render2D.close();
 			if (render3D != null) render3D.close();
 			if (compositor != null) compositor.close();

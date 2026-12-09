@@ -39,6 +39,19 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 public class FontManager {
+    private record FontResources(FontSet storage, GlyphProvider provider) { }
+    private final List<FontResources> resources = new ArrayList<>();
+
+    /** Font atlases and native FreeType faces live until client shutdown. */
+    public void close() {
+        for (FontResources resource : resources) {
+            try { resource.storage().close(); } catch (Exception e) { LogUtils.getLogger().warn("Failed to close font atlas", e); }
+            try { resource.provider().close(); } catch (Exception e) { LogUtils.getLogger().warn("Failed to close font provider", e); }
+        }
+        resources.clear();
+        fonts.clear();
+    }
+
 	private static final String BUILTIN_FONT_PATH = "/assets/aoba/fonts/";
 	private static final String[] BUILTIN_FONT_IDS = { "lato_regular", "helvetica" };
 	public static final String DEFAULT_FONT = "lato_regular";
@@ -137,56 +150,46 @@ public class FontManager {
 		return WEIGHT_EMBOLDEN.getOrDefault(weight, 0f);
 	}
 
-	public static Font loadFontFromBytes(byte[] fontBytes, String id, float emboldenPixels) throws IOException {
+	public Font loadFontFromBytes(byte[] fontBytes, String id, float emboldenPixels) throws IOException {
 		float atlasSize = Math.round(DEFAULT_FONT_SIZE * 1.5f);
 		return loadFontFromBytes(fontBytes, id, emboldenPixels, atlasSize);
 	}
 
-	public static Font loadFontFromBytes(byte[] fontBytes, String id, float emboldenPixels, float atlasSize) throws IOException {
-		ByteBuffer byteBuffer = MemoryUtil.memAlloc(fontBytes.length);
-		byteBuffer.put(fontBytes).flip();
-
-		try (MemoryStack stack = MemoryStack.stackPush()) {
-			PointerBuffer pointerBuffer = stack.mallocPointer(1);
-			FreeTypeUtil.assertError(
-					FreeType.FT_New_Memory_Face(FreeTypeUtil.getLibrary(), byteBuffer, 0L, pointerBuffer),
-					"Initializing font face");
-			FT_Face face = FT_Face.create(pointerBuffer.get());
-
-			String format = FreeType.FT_Get_Font_Format(face);
-			if (!"TrueType".equals(format)) {
-				MemoryUtil.memFree(byteBuffer);
-				throw new IOException("Font is not in TTF format, was " + format);
-			}
-			FreeTypeUtil.assertError(FreeType.FT_Select_Charmap(face, FreeType.FT_ENCODING_UNICODE),
-					"Find unicode charmap");
-
-			GlyphProvider provider = new AobaGlyphProvider(byteBuffer, face, atlasSize, emboldenPixels);
-
-			List<GlyphProvider.Conditional> list = new ArrayList<>();
-			list.add(new GlyphProvider.Conditional(provider, Filter.ALWAYS_PASS));
-
-			GlyphStitcher stitcher = new GlyphStitcher(MC.getTextureManager(),
-					Identifier.parse("aoba:fonts/" + id.toLowerCase()));
-
-			try (FontSet storage = new FontSet(stitcher)) {
-				storage.reload(list, Set.of());
-
-				return new Font(new Font.Provider() {
-					@Override
-					public GlyphSource glyphs(FontDescription desc) {
-						return storage.source(false);
-					}
-
-					@Override
-					public EffectGlyph effect() {
-						return storage.whiteGlyph();
-					}
-				});
-			}
-		} catch (Exception e) {
-			MemoryUtil.memFree(byteBuffer);
-			throw e;
-		}
-	}
+	public Font loadFontFromBytes(byte[] fontBytes, String id, float emboldenPixels, float atlasSize) throws IOException {
+        ByteBuffer byteBuffer = MemoryUtil.memAlloc(fontBytes.length);
+        byteBuffer.put(fontBytes).flip();
+        FT_Face face = null;
+        GlyphProvider provider = null;
+        FontSet storage = null;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer pointerBuffer = stack.mallocPointer(1);
+            FreeTypeUtil.assertError(FreeType.FT_New_Memory_Face(FreeTypeUtil.getLibrary(), byteBuffer, 0L, pointerBuffer),
+                    "Initializing font face");
+            face = FT_Face.create(pointerBuffer.get());
+            String format = FreeType.FT_Get_Font_Format(face);
+            if (!"TrueType".equals(format)) throw new IOException("Font is not in TTF format, was " + format);
+            FreeTypeUtil.assertError(FreeType.FT_Select_Charmap(face, FreeType.FT_ENCODING_UNICODE), "Find unicode charmap");
+            provider = new AobaGlyphProvider(byteBuffer, face, atlasSize, emboldenPixels);
+            List<GlyphProvider.Conditional> list = new ArrayList<>();
+            list.add(new GlyphProvider.Conditional(provider, Filter.ALWAYS_PASS));
+            GlyphStitcher stitcher = new GlyphStitcher(MC.getTextureManager(), Identifier.parse("aoba:fonts/" + id.toLowerCase()));
+            storage = new FontSet(stitcher);
+            storage.reload(list, Set.of());
+            FontSet fontStorage = storage;
+            Font font = new Font(new Font.Provider() {
+                @Override public GlyphSource glyphs(FontDescription desc) { return fontStorage.source(false); }
+                @Override public EffectGlyph effect() { return fontStorage.whiteGlyph(); }
+            });
+            resources.add(new FontResources(storage, provider));
+            return font;
+        } catch (Exception e) {
+            if (storage != null) storage.close();
+            if (provider != null) provider.close();
+            else {
+                if (face != null) FreeType.FT_Done_Face(face);
+                MemoryUtil.memFree(byteBuffer);
+            }
+            throw e;
+        }
+    }
 }
