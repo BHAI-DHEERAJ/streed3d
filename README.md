@@ -78,3 +78,9 @@ CopyME replays sampled inputs, not packets, pathfinding or an exact world state.
 Enable **BoatFly** under Movement, then sit in the driver's seat of a boat or chest boat. W/A/S/D move forward/left/back/right relative to your view; up and down arrows ascend and descend. Release the keys to hover. Horizontal and vertical speeds are adjustable in the module settings. Input pauses for screens, loss of focus, Freecam or CopyME, and normal boat physics resumes when disabled or dismounted. Movement uses the local boat's usual collision handling and stops at unloaded chunks; it does not teleport or change other boats. These are physical W/A/S/D and arrow keys, independent of remapped Minecraft movement keys.
 
 A server controls whether vehicle flight is accepted: it can correct your position, reject movement or disconnect you. Test in a safe world before using it over hazards; turning the module off in midair can make the boat fall.
+
+## MinecartFly
+
+Enable **MinecartFly** in Movement and sit in a rideable minecart in a single-player world. W/A/S/D move relative to your view and the up/down arrows change altitude; releasing the keys stops the commanded movement, but normal minecart gravity and rail physics still apply. Speed sliders are in the module settings. Motion is applied on the integrated server thread with collision and loaded-chunk checks; it pauses for screens, loss of focus and conflicting Freecam/CopyME, and server physics resumes when disabled. Test over safe terrain, since the minecart can fall when disabled and ordinary minecart physics may affect motion.
+
+**Multiplayer is not supported:** vanilla servers own minecart movement and reject or ignore client-only vehicle movement. This module does not spoof authority or pretend to move the cart on remote servers.

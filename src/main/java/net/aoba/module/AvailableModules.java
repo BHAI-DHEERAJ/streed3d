@@ -5,7 +5,7 @@ import java.util.Set;
 /** Built-in modules exposed by CypherV6. Other upstream classes remain for compatibility. */
 public final class AvailableModules {
     private static final Set<String> TYPES = Set.of(
-        "BoatFly", "BlockESP", "CopyME", "ClickGui", "TriggerBot", "Freecam", "AutoMine", "AutoSugarcane", "ItemESP",
+        "MinecartFly", "BoatFly", "BlockESP", "CopyME", "ClickGui", "TriggerBot", "Freecam", "AutoMine", "AutoSugarcane", "ItemESP",
         "Nametags", "XRay", "AutoEat", "Sneak", "NoRender", "Fov", "Zoom",
         "Fullbright", "EntityESP", "Tracer", "AncientDebrisFinder", "SpawnMinimap");
 
