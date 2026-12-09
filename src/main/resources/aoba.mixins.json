@@ -64,6 +64,7 @@
     "LevelRendererMixin",
     "AbstractContainerScreenMixin",
     "AbstractHorseMixin",
+    "AbstractBoatMixin",
     "ClientChunkCacheMixin",
 	"AnimalMixin"
   ],

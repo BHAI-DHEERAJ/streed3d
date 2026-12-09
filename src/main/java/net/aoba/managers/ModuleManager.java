@@ -53,6 +53,7 @@ import net.aoba.module.modules.combat.TriggerBot;
 import net.aoba.module.modules.misc.*;
 import net.aoba.module.modules.movement.ClickTP;
 import net.aoba.module.modules.movement.AutoJump;
+import net.aoba.module.modules.movement.BoatFly;
 import net.aoba.module.modules.movement.ElytraFly;
 import net.aoba.module.modules.movement.EntityControl;
 import net.aoba.module.modules.movement.FastLadder;
@@ -126,6 +127,7 @@ public class ModuleManager implements KeyDownListener, KeyUpListener {
 	public AutoRespawn autorespawn = new AutoRespawn();
 	public AutoWalk autowalk = new AutoWalk();
 	public AutoJump autoJump = new AutoJump();
+	public BoatFly boatFly = new BoatFly();
 	public BedAura bedAura = new BedAura();
 	public BlockESP blockesp = new BlockESP();
 	public BowAimbot bowaimbot = new BowAimbot();
