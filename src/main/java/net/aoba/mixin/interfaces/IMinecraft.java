@@ -40,8 +40,10 @@ public interface IMinecraft {
     @Accessor("rightClickDelay")
     void setItemUseCooldown(int value);
 
+    // The invoker must not have the target's exact name/signature: doing so
+    // can replace Minecraft's method with a bridge that recursively calls itself.
     @Invoker("startAttack")
-    boolean startAttack();
+    boolean aoba$invokeStartAttack();
 
     @Invoker("startUseItem")
     void useItem();

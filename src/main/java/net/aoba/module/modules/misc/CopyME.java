@@ -102,7 +102,7 @@ public final class CopyME extends Module implements TickListener, Render2DListen
         o.keyUp.setDown(frame.forward()); o.keyDown.setDown(frame.back()); o.keyLeft.setDown(frame.left()); o.keyRight.setDown(frame.right());
         o.keyJump.setDown(frame.jump()); o.keyShift.setDown(frame.sneak()); o.keySprint.setDown(frame.sprint()); syntheticMovement = true;
         replayAttack = frame.attack();
-        if (frame.attack() && !lastAttack && MC.hitResult != null) IMC.startAttack();
+        if (frame.attack() && !lastAttack && MC.hitResult != null) IMC.aoba$invokeStartAttack();
         if (frame.use() && !lastUse && MC.hitResult != null) IMC.useItem();
         lastAttack = frame.attack(); lastUse = frame.use(); index++;
         status = "Playing " + index + "/" + frames.size();
