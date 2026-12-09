@@ -396,7 +396,6 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 	@Override
 	public void onTick(TickEvent.Post event) {
 		if (clickGuiOpen) {
-            modulesPane.clampWindows(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
 			clickGuiTabControl.update();
 			int selectedIdx = clickGuiTabControl.getSelectedIndex();
 			if (selectedIdx >= 0 && selectedIdx < pages.size())
@@ -484,8 +483,6 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
         if (state) {
             for (CategoryPanel panel : categoryPanels)
                 panel.clampToScreen(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
-            for (CategoryPanel panel : categoryPanels) panel.restoreSettingsWindows();
-            modulesPane.clampWindows(MC.getWindow().getScreenWidth(), MC.getWindow().getScreenHeight());
         }
 		setTooltip(null);
 		if (!state) {
@@ -555,8 +552,25 @@ public class GuiManager implements KeyDownListener, TickListener, Render2DListen
 
 		if (clickGuiOpen) {
 			int selectedIdx = clickGuiTabControl.getSelectedIndex();
+			// The modules page scrolls as one surface: every category card moves together, like
+			// the 1.8.9 client's guiYMoveLeft offset.
+			if (selectedIdx == 0 && !event.isCancelled() && event.GetVertical() != 0) {
+				scrollClickGui((float) event.GetVertical() * 12f);
+				event.cancel();
+				return;
+			}
 			if (selectedIdx >= 0 && selectedIdx < pages.size())
 				pages.get(selectedIdx).onMouseScroll(event);
+		}
+	}
+
+	/** Shifts every category card by {@code delta} pixels, clamped so the GUI stays reachable. */
+	private void scrollClickGui(float delta) {
+		float screenHeight = MC.getWindow().getScreenHeight();
+		for (CategoryPanel panel : categoryPanels) {
+			float y = panel.position.getY() + delta;
+			y = Math.max(-4000f, Math.min(screenHeight - 30f, y));
+			panel.position.setY(y);
 		}
 	}
 
